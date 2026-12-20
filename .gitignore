@@ -1,0 +1,9 @@
+node_modules
+.next
+out
+*.db
+*.db-journal
+.workspaces
+.env*.local
+.env
+tools

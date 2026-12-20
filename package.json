@@ -1,0 +1,41 @@
+{
+  "name": "codemind",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CodeMind - AI software engineering studio",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "db:push": "prisma db push",
+    "db:generate": "prisma generate"
+  },
+  "dependencies": {
+    "@monaco-editor/react": "^4.6.0",
+    "@prisma/client": "^6.2.0",
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/addon-web-links": "^0.11.0",
+    "@xterm/xterm": "^5.5.0",
+    "bcryptjs": "^2.4.3",
+    "framer-motion": "^11.15.0",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.32",
+    "lucide-react": "^0.469.0",
+    "monaco-editor": "^0.52.2",
+    "next": "^15.1.4",
+    "node-pty": "^1.1.0",
+    "opencode-ai": "^1.19.6",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zustand": "^5.0.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "prisma": "^6.2.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.0"
+  }
+}

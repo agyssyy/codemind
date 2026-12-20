@@ -1,0 +1,73 @@
+// CodeMind data model.
+// Dev deployment uses SQLite (zero-config, file-backed). For production switch
+// provider to "postgresql" and set DATABASE_URL to a Postgres connection string.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String       @id @default(cuid())
+  email       String       @unique
+  name        String?
+  password    String?
+  createdAt   DateTime     @default(now())
+  projects    Project[]
+  aiProviders AiProvider[]
+  settings    Setting[]
+}
+
+model Project {
+  id          String    @id @default(cuid())
+  name        String
+  template    String    @default("vanilla")
+  ownerId     String
+  owner       User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  settings    String    @default("{}")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  activities  Activity[]
+
+  @@index([ownerId])
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  kind      String
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model AiProvider {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider   String
+  label      String
+  baseUrl    String?
+  model      String?
+  apiKey     String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, label])
+}
+
+model Setting {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key    String
+  value  String
+
+  @@unique([userId, key])
+}
