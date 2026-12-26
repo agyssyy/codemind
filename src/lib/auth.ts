@@ -1,4 +1,4 @@
-import { prisma } from "./db";
+import { prisma, ensureDatabase } from "./db";
 
 // Single-user local mode for now. The User model is already in place so a real
 // auth layer (sessions / OAuth) can be added before any multi-user deployment.
@@ -8,6 +8,7 @@ let cached: { id: string } | null = null;
 
 export async function getLocalUser() {
   if (cached) return cached;
+  await ensureDatabase();
   const user = await prisma.user.upsert({
     where: { email: LOCAL_EMAIL },
     update: {},

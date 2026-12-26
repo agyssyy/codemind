@@ -1,9 +1,11 @@
 import path from "path";
 import fs from "fs/promises";
+import { dataDir } from "./server/runtime";
 
+// On serverless hosts only the data dir (under /tmp) is writable.
 const ROOT = process.env.CODEMIND_WORKSPACES_ROOT
   ? path.resolve(process.env.CODEMIND_WORKSPACES_ROOT)
-  : path.join(process.cwd(), ".workspaces");
+  : path.join(dataDir(), ".workspaces");
 
 const IGNORED = new Set(["node_modules", ".git", ".next", "dist", "build", ".cache", ".npm", ".home", ".local", ".config"]);
 

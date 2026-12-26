@@ -1,9 +1,32 @@
-import { spawn as spawnPty, type IPty } from "node-pty";
+import { spawn as spawnChild, type ChildProcess } from "child_process";
 import { EventEmitter } from "events";
 import { mkdirSync, writeFileSync } from "fs";
 import path from "path";
 import { workspaceDir } from "../workspace";
 import { toolchainPath } from "./toolchain";
+
+// node-pty is a native module that cannot load on every host (e.g. Vercel's
+// serverless runtime). It is loaded lazily; when it is missing we fall back
+// to a plain pipe-backed shell so the terminal still works, just without
+// interactive TUI support.
+interface PtyLike {
+  onData(cb: (data: string) => void): void;
+  onExit(cb: (e: { exitCode: number }) => void): void;
+  write(data: string): void;
+  resize(cols: number, rows: number): void;
+  kill(signal?: string): void;
+}
+
+function loadPty(): { spawn: (file: string, args: string[], opts: Record<string, unknown>) => PtyLike } | null {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const req = eval("require") as NodeRequire;
+    const mod = req("node-pty") as { spawn: (file: string, args: string[], opts: Record<string, unknown>) => PtyLike };
+    return { spawn: mod.spawn };
+  } catch {
+    return null;
+  }
+}
 
 export type TerminalCli = "bash" | "opencode" | "claude" | "codex";
 
@@ -11,12 +34,43 @@ export interface TerminalSession {
   id: string;
   projectId: string;
   cli: TerminalCli;
-  shell: IPty;
+  shell: PtyLike;
   cwd: string;
   buffer: string;
   cols: number;
   rows: number;
   createdAt: number;
+  pty: boolean;
+}
+
+// Pipe-backed fallback used when node-pty is unavailable.
+function spawnPipeShell(file: string, args: string[], opts: Record<string, unknown>): PtyLike {
+  const child: ChildProcess = spawnChild(file, args, {
+    cwd: opts.cwd as string,
+    env: opts.env as NodeJS.ProcessEnv,
+    stdio: "pipe",
+  });
+  const dataCbs: ((d: string) => void)[] = [];
+  const exitCbs: ((e: { exitCode: number }) => void)[] = [];
+  const push = (buf: Buffer) => dataCbs.forEach((cb) => cb(buf.toString("utf8")));
+  child.stdout?.on("data", push);
+  child.stderr?.on("data", push);
+  child.on("exit", (code) => exitCbs.forEach((cb) => cb({ exitCode: code ?? 0 })));
+  return {
+    onData: (cb) => {
+      dataCbs.push(cb);
+    },
+    onExit: (cb) => {
+      exitCbs.push(cb);
+    },
+    write: (data) => {
+      child.stdin?.write(data);
+    },
+    resize: () => {},
+    kill: (signal) => {
+      child.kill((signal as NodeJS.Signals) ?? "SIGTERM");
+    },
+  };
 }
 
 const MAX_BUFFER = 200_000;
@@ -79,7 +133,8 @@ class TerminalManager extends EventEmitter {
     const home = path.join(cwd, ".home");
     mkdirSync(home, { recursive: true });
     ensureAgentConfig(home, extraEnv);
-    const shell = spawnPty("/bin/bash", ["-lc", command], {
+    const pty = loadPty();
+    const spawnOptions = {
       name: "xterm-256color",
       cols: size.cols,
       rows: size.rows,
@@ -96,7 +151,10 @@ class TerminalManager extends EventEmitter {
         PS1: "\\[\\033[38;5;111m\\]codemind\\[\\033[0m\\]:\\[\\033[38;5;114m\\]\\w\\[\\033[0m\\]$ ",
         ...extraEnv,
       } as Record<string, string>,
-    });
+    };
+    const shell: PtyLike = pty
+      ? pty.spawn("/bin/bash", ["-lc", command], spawnOptions)
+      : spawnPipeShell("/bin/bash", ["-lc", command], spawnOptions);
     const session: TerminalSession = {
       id,
       projectId,
@@ -107,6 +165,7 @@ class TerminalManager extends EventEmitter {
       cols: size.cols,
       rows: size.rows,
       createdAt: Date.now(),
+      pty: Boolean(pty),
     };
     this.sessions.set(id, session);
 
