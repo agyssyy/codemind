@@ -28,6 +28,7 @@ async function proxy(req: NextRequest, params: Promise<{ id: string; path?: stri
   }
 
   const target = new URL(req.url);
+  const base = `/api/projects/${id}/preview`;
   const upstreamUrl = `http://127.0.0.1:${server.port}/${path.join("/")}${target.search}`;
   const headers = new Headers();
   req.headers.forEach((value, key) => {
@@ -47,8 +48,43 @@ async function proxy(req: NextRequest, params: Promise<{ id: string; path?: stri
 
   const outHeaders = new Headers();
   upstream.headers.forEach((value, key) => {
-    if (!HOP_BY_HOP.has(key)) outHeaders.set(key, value);
+    if (HOP_BY_HOP.has(key)) return;
+    // Upstream redirects point at the dev server root; keep them under the proxy.
+    if (key === "location" && value.startsWith("/") && !value.startsWith("//") && !value.startsWith(base)) {
+      outHeaders.set(key, `${base}${value}`);
+      return;
+    }
+    outHeaders.set(key, value);
   });
+
+  const contentType = upstream.headers.get("content-type") ?? "";
+
+  // HTML: add a <base> so relative URLs resolve under the proxy, and rewrite
+  // root-absolute URLs (/styles.css, /src/main.jsx) to the proxy prefix.
+  if (contentType.includes("text/html")) {
+    let html = await upstream.text();
+    const prefix = (value: string) =>
+      value.startsWith("/") && !value.startsWith("//") && !value.startsWith(base) && !value.startsWith("/api/")
+        ? `${base}${value}`
+        : value;
+    html = html.replace(/\b(src|href|action|poster)="([^"]+)"/g, (_, attr, val) => `${attr}="${prefix(val)}"`);
+    if (html.includes("<head>")) {
+      html = html.replace("<head>", `<head><base href="${base}/">`);
+    } else {
+      html = `<base href="${base}/">` + html;
+    }
+    outHeaders.set("content-type", "text/html; charset=utf-8");
+    return new NextResponse(html, { status: upstream.status, headers: outHeaders });
+  }
+
+  // CSS: rewrite url(/...) and @import "/..." so assets load through the proxy.
+  if (contentType.includes("text/css")) {
+    let css = await upstream.text();
+    css = css.replace(/url\(\s*(["']?)\/(?!\/|api\/)/g, (_m, q) => `url(${q}${base}/`);
+    outHeaders.set("content-type", "text/css; charset=utf-8");
+    return new NextResponse(css, { status: upstream.status, headers: outHeaders });
+  }
+
   return new NextResponse(upstream.body, { status: upstream.status, headers: outHeaders });
 }
 

@@ -20,6 +20,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const settings = JSON.parse(project.settings || "{}") as { devCommand?: string };
     const command = typeof body.command === "string" && body.command.trim() ? body.command.trim() : settings.devCommand;
     if (!command) return badRequest("No dev command configured");
+    // Persist the command the user started with so a reload keeps it.
+    if (typeof body.command === "string" && body.command.trim()) {
+      await prisma.project.update({ where: { id }, data: { settings: JSON.stringify({ ...settings, devCommand: command }) } });
+    }
     const server = await devServerRegistry.start(id, command);
     return NextResponse.json({ server }, { status: 201 });
   } catch (err) {

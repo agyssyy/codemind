@@ -1,5 +1,5 @@
 import { processManager } from "./process-manager";
-import { findFreePort } from "./ports";
+import { findFreePort, isPortOpen } from "./ports";
 import { workspaceDir } from "../workspace";
 
 export interface DevServer {
@@ -40,19 +40,48 @@ class DevServerRegistry {
 
     const offOutput = processManager.onOutput((id, chunk) => {
       if (id !== proc.id) return;
-      if (/ready|listening|Local:|running at|started server/i.test(chunk)) server.status = "running";
-      if (/error|EADDRINUSE|failed/i.test(chunk) && server.status !== "running") server.error = chunk.slice(0, 400);
+      if (/ready|listening|Local:|running at|started server|serving http/i.test(chunk)) {
+        void this.confirmRunning(server);
+      }
+      if (/error|EADDRINUSE|failed/i.test(chunk) && server.status === "starting") server.error = chunk.slice(0, 400);
     });
-    processManager.onExit((id, code) => {
+    const offExit = processManager.onExit((id, code) => {
       if (id !== proc.id) return;
       offOutput();
+      offExit();
       const current = this.servers.get(projectId);
       if (current?.procId === proc.id) {
         current.status = code === 0 ? "stopped" : "error";
         if (code !== 0 && !current.error) current.error = `Process exited with code ${code}`;
       }
     });
+    // Probe the port for a while: many servers print nothing useful, so the
+    // real signal is "is something listening on the assigned port".
+    let probes = 0;
+    const probe = setInterval(async () => {
+      if (this.servers.get(projectId)?.procId !== proc.id) {
+        clearInterval(probe);
+        return;
+      }
+      if (await isPortOpen(port)) {
+        clearInterval(probe);
+        await this.confirmRunning(server);
+      } else if (++probes > 40) {
+        clearInterval(probe);
+      }
+    }, 500);
     return server;
+  }
+
+  // Only report "running" once the port actually accepts connections.
+  private async confirmRunning(server: DevServer) {
+    for (let i = 0; i < 20; i++) {
+      if (await isPortOpen(server.port)) {
+        if (server.status === "starting") server.status = "running";
+        return;
+      }
+      await new Promise((r) => setTimeout(r, 250));
+    }
   }
 
   get(projectId: string): DevServer | undefined {

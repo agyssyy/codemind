@@ -31,7 +31,12 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       data.name = name;
     }
     if (body.settings && typeof body.settings === "object") {
-      data.settings = JSON.stringify(body.settings);
+      // Merge with existing settings so saving one field cannot wipe the rest.
+      let current: Record<string, unknown> = {};
+      try {
+        current = JSON.parse(project.settings || "{}");
+      } catch {}
+      data.settings = JSON.stringify({ ...current, ...body.settings });
     }
     const updated = await prisma.project.update({ where: { id }, data });
     return NextResponse.json({ project: updated });

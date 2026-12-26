@@ -32,6 +32,8 @@ export function PreviewPanel({ projectId }: { projectId: string }) {
   const [nonce, setNonce] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [command, setCommand] = useState("");
+  const [savingCmd, setSavingCmd] = useState(false);
 
   const refreshStatus = useCallback(async () => {
     try {
@@ -42,7 +44,30 @@ export function PreviewPanel({ projectId }: { projectId: string }) {
 
   useEffect(() => {
     refreshStatus();
-  }, [refreshStatus]);
+    api<{ project: { settings: string } }>(`/api/projects/${projectId}`)
+      .then((d) => {
+        try {
+          const s = JSON.parse(d.project.settings || "{}") as { devCommand?: string };
+          setCommand(s.devCommand ?? "");
+        } catch {}
+      })
+      .catch(() => {});
+  }, [projectId, refreshStatus]);
+
+  async function saveCommand(value: string) {
+    setCommand(value);
+    setSavingCmd(true);
+    try {
+      await api(`/api/projects/${projectId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ settings: { devCommand: value } }),
+      });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not save dev command");
+    } finally {
+      setSavingCmd(false);
+    }
+  }
 
   useEffect(() => {
     if (preview?.status !== "starting") return;
@@ -54,7 +79,11 @@ export function PreviewPanel({ projectId }: { projectId: string }) {
     setBusy(true);
     setError(null);
     try {
-      const d = await api<{ server: DevServerInfo }>(`/api/projects/${projectId}/devserver`, { method: "POST" });
+      // Use the dev command currently in the field (save it first if changed).
+      const d = await api<{ server: DevServerInfo }>(`/api/projects/${projectId}/devserver`, {
+        method: "POST",
+        body: JSON.stringify(command.trim() ? { command: command.trim() } : {}),
+      });
       setPreview(d.server);
       setNonce((n) => n + 1);
     } catch (e) {
@@ -70,11 +99,17 @@ export function PreviewPanel({ projectId }: { projectId: string }) {
   }
 
   const running = preview && preview.status !== "stopped" && preview.status !== "error";
-  // The dev server is reachable on its own port, so absolute asset paths and
-  // HMR websockets work exactly as they do natively. The same-origin proxy at
-  // /api/projects/[id]/preview stays available as a fallback.
+  // On Vercel/serverless the dev server's own port is not reachable from the
+  // browser (no outbound/inbound networking), so serve the preview through the
+  // same-origin proxy at /api/projects/[id]/preview. Locally (and when
+  // self-hosted) go straight to the dev server's port so HMR websockets and
+  // absolute asset paths work natively.
   const host = typeof window !== "undefined" ? window.location.hostname : "localhost";
-  const previewUrl = preview ? `http://${host}:${preview.port}/` : "#";
+  const previewUrl = process.env.VERCEL
+    ? `/api/projects/${projectId}/preview/`
+    : preview
+      ? `http://${host}:${preview.port}/`
+      : "#";
   const size = viewportSize[viewport];
 
   const body = (

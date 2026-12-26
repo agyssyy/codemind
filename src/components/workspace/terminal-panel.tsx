@@ -26,6 +26,7 @@ interface TermEntry {
   term: XTerm;
   fit: FitAddon;
   stream?: EventSource;
+  retries?: number;
 }
 
 // Terminals live outside React so a session keeps its screen and history when

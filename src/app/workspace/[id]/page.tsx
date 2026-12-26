@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
-import { Bot, ChevronLeft, FolderTree, MonitorPlay, PanelRight, TerminalSquare } from "lucide-react";
+import { motion } from "framer-motion";
+import { Bot, ChevronLeft, Files, FolderTree, MonitorPlay, PanelRight, TerminalSquare, X } from "lucide-react";
 import { api, Project } from "@/lib/client-api";
 import { useWorkspace } from "@/lib/stores/workspace-store";
 import { FileExplorer } from "@/components/workspace/file-explorer";
@@ -41,7 +41,20 @@ function useDrag(onDelta: (dx: number) => void) {
   return { dragging, onMouseDown };
 }
 
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const apply = () => setMatches(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, [query]);
+  return matches;
+}
+
 type SideTab = "preview" | "ai";
+type MobileOverlay = "files" | "side" | null;
 
 export default function WorkspacePage() {
   const params = useParams<{ id: string }>();
@@ -50,7 +63,11 @@ export default function WorkspacePage() {
   const [notFound, setNotFound] = useState(false);
   const [sideTab, setSideTab] = useState<SideTab>("preview");
   const [termFullscreen, setTermFullscreen] = useState(false);
+  const [overlay, setOverlay] = useState<MobileOverlay>(null);
   const { terminalVisible, previewVisible, toggleTerminal, togglePreview, reset, setProject } = useWorkspace();
+
+  const isNarrowExplorer = useMediaQuery("(max-width: 767px)");
+  const isNarrowSide = useMediaQuery("(max-width: 1023px)");
 
   const [terminalHeight, setTerminalHeight] = useState(220);
   const [previewWidth, setPreviewWidth] = useState(420);
@@ -64,6 +81,7 @@ export default function WorkspacePage() {
       .catch(() => setNotFound(true));
   }, [projectId, reset, setProject]);
 
+  // Landscape phone: the terminal takes the whole screen automatically.
   useEffect(() => {
     const mq = window.matchMedia("(orientation: landscape) and (max-height: 520px)");
     const apply = () => setTermFullscreen(mq.matches);
@@ -89,35 +107,84 @@ export default function WorkspacePage() {
     );
   }
 
+  const sidePanel = (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex h-9 shrink-0 items-center gap-1 border-b border-line bg-white/70 px-2 backdrop-blur-xl">
+        <SideTabButton active={sideTab === "preview"} onClick={() => setSideTab("preview")} icon={<MonitorPlay size={12} />}>
+          Preview
+        </SideTabButton>
+        <SideTabButton active={sideTab === "ai"} onClick={() => setSideTab("ai")} icon={<Bot size={12} />}>
+          AI
+        </SideTabButton>
+        {isNarrowSide && (
+          <button
+            onClick={() => setOverlay(null)}
+            className="ml-auto rounded-full p-1.5 text-ink-2 hover:bg-bg-2 hover:text-ink"
+            aria-label="Close panel"
+          >
+            <X size={14} />
+          </button>
+        )}
+      </div>
+      <div className="min-h-0 flex-1">{sideTab === "preview" ? <PreviewPanel projectId={projectId} /> : <AiPanel />}</div>
+    </div>
+  );
+
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-bg">
-      <header className="flex h-11 shrink-0 items-center gap-3 border-b border-line bg-white/80 px-3 backdrop-blur-xl">
-        <Link href="/projects" className="flex items-center gap-1 rounded-full px-2 py-1 text-[12px] text-ink-2 hover:bg-bg-2 hover:text-ink">
-          <ChevronLeft size={14} /> Projects
+      <header className="flex h-11 shrink-0 items-center gap-1.5 border-b border-line bg-white/80 px-3 backdrop-blur-xl sm:gap-3">
+        <Link
+          href="/projects"
+          className="flex items-center gap-1 rounded-full px-2 py-1 text-[12px] text-ink-2 hover:bg-bg-2 hover:text-ink"
+        >
+          <ChevronLeft size={14} />
+          <span className="hidden sm:inline">Projects</span>
         </Link>
-        <span className="text-[13px] font-semibold">{project?.name ?? "…"}</span>
-        <span className="chip">workspace</span>
+        <span className="min-w-0 truncate text-[13px] font-semibold">{project?.name ?? "…"}</span>
+        <span className="chip hidden sm:inline-flex">workspace</span>
 
         <div className="ml-auto flex items-center gap-1">
+          <ToolbarToggle
+            active={overlay === "files"}
+            onClick={() => setOverlay(overlay === "files" ? null : "files")}
+            label="Files"
+            mobileOnly
+          >
+            <Files size={13} />
+          </ToolbarToggle>
           <ToolbarToggle active={terminalVisible} onClick={toggleTerminal} label="Terminal">
             <TerminalSquare size={13} />
           </ToolbarToggle>
-          <ToolbarToggle active={previewVisible} onClick={togglePreview} label="Side panel">
-            <PanelRight size={13} />
-          </ToolbarToggle>
+          {isNarrowSide ? (
+            <ToolbarToggle
+              active={overlay === "side"}
+              onClick={() => setOverlay(overlay === "side" ? null : "side")}
+              label="Preview"
+            >
+              <PanelRight size={13} />
+            </ToolbarToggle>
+          ) : (
+            <ToolbarToggle active={previewVisible} onClick={togglePreview} label="Side panel">
+              <PanelRight size={13} />
+            </ToolbarToggle>
+          )}
         </div>
       </header>
 
-      <div className="flex min-h-0 flex-1">
-        <div style={{ width: explorerWidth }} className="hidden shrink-0 md:block">
-          <FileExplorer projectId={projectId} />
-        </div>
-        <div
-          onMouseDown={explorerDrag.onMouseDown}
-          className={cn("hidden w-1 shrink-0 cursor-col-resize bg-line/60 hover:bg-accent/60 md:block", explorerDrag.dragging && "bg-accent")}
-          role="separator"
-          aria-orientation="vertical"
-        />
+      <div className="relative flex min-h-0 flex-1">
+        {!isNarrowExplorer && (
+          <>
+            <div style={{ width: explorerWidth }} className="shrink-0">
+              <FileExplorer projectId={projectId} />
+            </div>
+            <div
+              onMouseDown={explorerDrag.onMouseDown}
+              className={cn("w-1 shrink-0 cursor-col-resize bg-line/60 hover:bg-accent/60", explorerDrag.dragging && "bg-accent")}
+              role="separator"
+              aria-orientation="vertical"
+            />
+          </>
+        )}
 
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="min-h-0 flex-1">
@@ -152,37 +219,53 @@ export default function WorkspacePage() {
           )}
         </div>
 
-        <AnimatePresence initial={false}>
-          {previewVisible && (
-            <motion.div
-              key="side"
-              initial={{ width: 0, opacity: 0 }}
-              animate={{ width: previewWidth + 4, opacity: 1 }}
-              exit={{ width: 0, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 380, damping: 40 }}
-              className="hidden shrink-0 overflow-hidden lg:flex"
-            >
-              <div
-                onMouseDown={previewDrag.onMouseDown}
-                className={cn("w-1 shrink-0 cursor-col-resize bg-line/60 hover:bg-accent/60", previewDrag.dragging && "bg-accent")}
-                role="separator"
-                aria-orientation="vertical"
-              />
-              <div style={{ width: previewWidth }} className="flex shrink-0 flex-col">
-                <div className="flex h-9 shrink-0 items-center gap-1 border-b border-line bg-white/70 px-2 backdrop-blur-xl">
-                  <SideTabButton active={sideTab === "preview"} onClick={() => setSideTab("preview")} icon={<MonitorPlay size={12} />}>
-                    Preview
-                  </SideTabButton>
-                  <SideTabButton active={sideTab === "ai"} onClick={() => setSideTab("ai")} icon={<Bot size={12} />}>
-                    AI
-                  </SideTabButton>
-                </div>
-                <div className="min-h-0 flex-1">{sideTab === "preview" ? <PreviewPanel projectId={projectId} /> : <AiPanel />}</div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {!isNarrowSide && previewVisible && (
+          <motion.div
+            key="side"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
+            className="flex shrink-0 overflow-hidden"
+          >
+            <div
+              onMouseDown={previewDrag.onMouseDown}
+              className={cn("w-1 shrink-0 cursor-col-resize bg-line/60 hover:bg-accent/60", previewDrag.dragging && "bg-accent")}
+              role="separator"
+              aria-orientation="vertical"
+            />
+            <div style={{ width: previewWidth }} className="flex shrink-0 flex-col">
+              {sidePanel}
+            </div>
+          </motion.div>
+        )}
       </div>
+
+      {/* Phone: file explorer as a left drawer */}
+      {isNarrowExplorer && overlay === "files" && (
+        <div className="fixed inset-0 z-40 flex">
+          <div className="flex w-[78vw] max-w-[300px] flex-col bg-bg shadow-2xl">
+            <div className="flex h-9 shrink-0 items-center justify-between border-b border-line bg-white/80 px-3">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-2">Files</span>
+              <button
+                onClick={() => setOverlay(null)}
+                className="rounded-full p-1.5 text-ink-2 hover:bg-bg-2 hover:text-ink"
+                aria-label="Close files"
+              >
+                <X size={14} />
+              </button>
+            </div>
+            <div className="min-h-0 flex-1">
+              <FileExplorer projectId={projectId} />
+            </div>
+          </div>
+          <button className="flex-1 bg-[#0b1526]/30 backdrop-blur-[2px]" aria-label="Close files" onClick={() => setOverlay(null)} />
+        </div>
+      )}
+
+      {/* Phone / tablet: preview + AI as a full-screen overlay */}
+      {isNarrowSide && overlay === "side" && (
+        <div className="fixed inset-0 z-40 flex flex-col bg-bg">{sidePanel}</div>
+      )}
 
       <footer className="flex h-6 shrink-0 items-center gap-3 border-t border-line bg-white/80 px-3 font-mono text-[10.5px] text-ink-2">
         <span className="flex items-center gap-1">
@@ -225,11 +308,13 @@ function ToolbarToggle({
   onClick,
   label,
   children,
+  mobileOnly,
 }: {
   active: boolean;
   onClick: () => void;
   label: string;
   children: React.ReactNode;
+  mobileOnly?: boolean;
 }) {
   return (
     <button
@@ -238,6 +323,7 @@ function ToolbarToggle({
       className={cn(
         "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] transition",
         active ? "bg-accent/10 text-accent-2" : "text-ink-2 hover:bg-bg-2 hover:text-ink",
+        mobileOnly && "md:hidden",
       )}
     >
       {children}

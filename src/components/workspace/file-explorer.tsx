@@ -157,7 +157,7 @@ export function FileExplorer({ projectId }: { projectId: string }) {
     });
 
   return (
-    <aside className="flex h-full min-h-0 w-60 flex-col border-r border-line bg-bg-2">
+    <aside className="flex h-full min-h-0 w-full flex-col border-r border-line bg-bg-2">
       <div className="flex h-9 shrink-0 items-center justify-between border-b border-line px-3">
         <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-2">Explorer</span>
         <div className="flex items-center gap-0.5">
