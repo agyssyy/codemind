@@ -1,13 +1,11 @@
-// CodeMind data model.
-// Dev deployment uses SQLite (zero-config, file-backed). For production switch
-// provider to "postgresql" and set DATABASE_URL to a Postgres connection string.
+// CodeMind data model. Uses PostgreSQL (Vercel Prisma Postgres in production).
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
