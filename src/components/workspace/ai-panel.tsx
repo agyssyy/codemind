@@ -55,10 +55,15 @@ export function AiPanel() {
     return catalog.find((c) => c.id === currentProvider.provider)?.models ?? [];
   }, [catalog, currentProvider]);
 
+  // Reset the model only when the provider actually changes, not on every
+  // render (the models array is rebuilt each time), so a manual choice sticks.
+  const providerKey = currentProvider ? `${currentProvider.id}:${currentProvider.model ?? ""}` : "";
   useEffect(() => {
     if (!currentProvider) return;
-    setModel(currentProvider.model || models[0] || "");
-  }, [currentProvider, models]);
+    const list = catalog.find((c) => c.id === currentProvider.provider)?.models ?? [];
+    setModel(currentProvider.model && list.includes(currentProvider.model) ? currentProvider.model : currentProvider.model || list[0] || "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [providerKey]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });

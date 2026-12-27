@@ -1,11 +1,14 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { Cloud, Loader2 } from "lucide-react";
 import { api } from "@/lib/client-api";
 import { cn } from "@/lib/cn";
+
+const CodeConstellation = dynamic(() => import("@/components/three/code-constellation"), { ssr: false });
 
 function LoginInner() {
   const router = useRouter();
@@ -42,12 +45,17 @@ function LoginInner() {
   }
 
   return (
-    <div className="canvas-bg grid min-h-dvh place-items-center px-4">
+    <div className="canvas-bg relative grid min-h-dvh place-items-center overflow-hidden px-4">
+      {/* 3D constellation behind the form; drag to orbit, pointer gives parallax. */}
+      <div className="absolute inset-0">
+        <CodeConstellation variant="login" className="pointer-events-auto h-full w-full opacity-80" />
+      </div>
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(560px_420px_at_50%_45%,rgba(246,250,255,0.0),rgba(246,250,255,0.55)_70%,rgba(246,250,255,0.9))]" />
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
-        className="w-full max-w-sm"
+        className="relative z-10 w-full max-w-sm"
       >
         <div className="mb-8 flex flex-col items-center text-center">
           <span className="mb-4 grid size-11 place-items-center rounded-[14px] bg-accent text-white shadow-[0_12px_30px_-10px_rgba(47,124,246,0.8)]">

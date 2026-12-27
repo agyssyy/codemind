@@ -29,6 +29,7 @@
     "next": "^15.1.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "three": "^0.188.0",
     "zustand": "^5.0.2"
   },
   "optionalDependencies": {
@@ -40,6 +41,7 @@
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.188.0",
     "prisma": "^6.2.0",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.0"

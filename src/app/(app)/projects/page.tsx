@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, Ellipsis, FolderCode, Pencil, Plus, Trash2 } from "lucide-react";
 import { api, Project } from "@/lib/client-api";
 import { NewProjectDialog } from "@/components/new-project-dialog";
+import { TiltCard } from "@/components/three/tilt-card";
 
 export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[] | null>(null);
@@ -84,16 +85,18 @@ export default function ProjectsPage() {
               transition={{ delay: Math.min(i * 0.04, 0.32), type: "spring", stiffness: 380, damping: 30 }}
               className="relative"
             >
-              <Link href={`/workspace/${p.id}`} className="card group block h-36 p-5">
-                <div className="flex items-center justify-between">
-                  <span className="chip">workspace</span>
-                  <ArrowUpRight size={14} className="text-ink-2 transition group-hover:text-accent" />
-                </div>
-                <p className="mt-8 truncate pr-8 text-[15px] font-medium">{p.name}</p>
-                <p className="mt-1 text-[11.5px] text-ink-2">
-                  Updated {new Date(p.updatedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
-                </p>
-              </Link>
+              <TiltCard className="rounded-2xl">
+                <Link href={`/workspace/${p.id}`} className="card group block h-36 p-5">
+                  <div className="flex items-center justify-between">
+                    <span className="chip">workspace</span>
+                    <ArrowUpRight size={14} className="text-ink-2 transition group-hover:text-accent" />
+                  </div>
+                  <p className="mt-8 truncate pr-8 text-[15px] font-medium">{p.name}</p>
+                  <p className="mt-1 text-[11.5px] text-ink-2">
+                    Updated {new Date(p.updatedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
+                  </p>
+                </Link>
+              </TiltCard>
               <button
                 onClick={(e) => {
                   e.preventDefault();
