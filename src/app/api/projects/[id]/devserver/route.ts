@@ -1,19 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getLocalUser } from "@/lib/auth";
+import { requireUser } from "@/lib/api";
 import { devServerRegistry } from "@/lib/server/dev-server";
 import { jsonError, badRequest } from "@/lib/api";
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const server = devServerRegistry.get(id);
-  return NextResponse.json({ server: server ?? null });
+  try {
+    const { id } = await params;
+    const user = await requireUser();
+    const project = await prisma.project.findFirst({ where: { id, ownerId: user.id } });
+    if (!project) return NextResponse.json({ error: "Project not found" }, { status: 404 });
+    const server = devServerRegistry.get(id);
+    return NextResponse.json({ server: server ?? null });
+  } catch (err) {
+    return jsonError(err);
+  }
 }
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const user = await getLocalUser();
+    const user = await requireUser();
     const project = await prisma.project.findFirst({ where: { id, ownerId: user.id } });
     if (!project) return NextResponse.json({ error: "Project not found" }, { status: 404 });
     const body = await req.json().catch(() => ({}));
@@ -32,7 +39,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 }
 
 export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  devServerRegistry.stop(id);
-  return NextResponse.json({ ok: true });
+  try {
+    const { id } = await params;
+    const user = await requireUser();
+    const project = await prisma.project.findFirst({ where: { id, ownerId: user.id } });
+    if (!project) return NextResponse.json({ error: "Project not found" }, { status: 404 });
+    devServerRegistry.stop(id);
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    return jsonError(err);
+  }
 }

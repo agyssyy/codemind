@@ -1,5 +1,7 @@
 import { NextRequest } from "next/server";
 import { terminalManager } from "@/lib/server/terminal-manager";
+import { prisma } from "@/lib/db";
+import { getCurrentUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -7,10 +9,14 @@ export const dynamic = "force-dynamic";
 // through POST /api/terminal/[sessionId].
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ sessionId: string }> }) {
   const { sessionId } = await params;
+  const user = await getCurrentUser();
+  if (!user) return new Response("Sign in required", { status: 401 });
   const session = terminalManager.get(sessionId);
   if (!session) {
     return new Response("Terminal session not found", { status: 404 });
   }
+  const owned = await prisma.project.findFirst({ where: { id: session.projectId, ownerId: user.id }, select: { id: true } });
+  if (!owned) return new Response("Terminal session not found", { status: 404 });
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream({

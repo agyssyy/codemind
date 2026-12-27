@@ -1,13 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { processManager } from "@/lib/server/process-manager";
+import { prisma } from "@/lib/db";
+import { getCurrentUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 // SSE stream of a managed process's output (install/build/test).
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ procId: string }> }) {
   const { procId } = await params;
+  const user = await getCurrentUser();
+  if (!user) return new Response("Sign in required", { status: 401 });
   const proc = processManager.get(procId);
   if (!proc) return new Response("Process not found", { status: 404 });
+  const owned = await prisma.project.findFirst({ where: { id: proc.projectId, ownerId: user.id }, select: { id: true } });
+  if (!owned) return new Response("Process not found", { status: 404 });
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream({

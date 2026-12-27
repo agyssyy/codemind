@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getLocalUser, logActivity } from "@/lib/auth";
+import { logActivity } from "@/lib/auth";
+import { requireUser } from "@/lib/api";
 import {
   readFileSafe,
   writeFileSafe,
@@ -12,7 +13,7 @@ import { jsonError, badRequest } from "@/lib/api";
 import { publish } from "@/lib/server/events";
 
 async function ownedProject(id: string) {
-  const user = await getLocalUser();
+  const user = await requireUser();
   return prisma.project.findFirst({ where: { id, ownerId: user.id } });
 }
 

@@ -1,21 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getLocalUser, logActivity } from "@/lib/auth";
+import { logActivity } from "@/lib/auth";
 import { removeWorkspace } from "@/lib/workspace";
+import { requireUser } from "@/lib/api";
 import { devServerRegistry } from "@/lib/server/dev-server";
 import { processManager } from "@/lib/server/process-manager";
 import { jsonError, badRequest } from "@/lib/api";
 
 async function ownedProject(id: string) {
-  const user = await getLocalUser();
+  const user = await requireUser();
   return prisma.project.findFirst({ where: { id, ownerId: user.id } });
 }
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const project = await ownedProject(id);
-  if (!project) return NextResponse.json({ error: "Project not found" }, { status: 404 });
-  return NextResponse.json({ project });
+  try {
+    const { id } = await params;
+    const project = await ownedProject(id);
+    if (!project) return NextResponse.json({ error: "Project not found" }, { status: 404 });
+    return NextResponse.json({ project });
+  } catch (err) {
+    return jsonError(err);
+  }
 }
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {

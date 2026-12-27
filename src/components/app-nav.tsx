@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Cloud, FolderKanban, LayoutGrid, Settings } from "lucide-react";
+import { Cloud, FolderKanban, LayoutGrid, LogOut, Settings } from "lucide-react";
+import { api } from "@/lib/client-api";
 import { cn } from "@/lib/cn";
 
 const nav = [
@@ -14,6 +16,21 @@ const nav = [
 
 export function AppNav() {
   const pathname = usePathname();
+  const [email, setEmail] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (pathname.startsWith("/workspace")) return;
+    api<{ user: { email: string; name: string | null } | null }>("/api/auth/me")
+      .then((d) => setEmail(d.user?.name || d.user?.email || null))
+      .catch(() => {});
+  }, [pathname]);
+
+  async function signOut() {
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    window.location.href = "/login";
+  }
+
   if (pathname.startsWith("/workspace")) return null;
 
   return (
@@ -55,11 +72,36 @@ export function AppNav() {
           })}
         </nav>
 
-        <div className="ml-auto flex items-center gap-3">
-          <span className="hidden items-center gap-1.5 text-[11.5px] text-ink-2 md:flex">
-            <span className="size-1.5 rounded-full bg-emerald-500" />
-            Local workspace
-          </span>
+        <div className="relative ml-auto flex items-center gap-2">
+          {email && (
+            <>
+              <button
+                onClick={() => setMenuOpen((v) => !v)}
+                className="flex max-w-[160px] items-center gap-2 rounded-full border border-line bg-white/70 py-1 pl-1 pr-2.5 text-[11.5px] text-ink-2 hover:text-ink"
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+              >
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent/15 text-[11px] font-semibold text-accent-2">
+                  {email.slice(0, 1).toUpperCase()}
+                </span>
+                <span className="truncate">{email}</span>
+              </button>
+              {menuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 top-9 z-50 w-44 overflow-hidden rounded-xl border border-line bg-white/95 py-1 text-[12.5px] shadow-[0_20px_50px_-15px_rgba(30,80,160,0.35)] backdrop-blur-xl"
+                >
+                  <button
+                    onClick={signOut}
+                    role="menuitem"
+                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-red-500 hover:bg-bg-2"
+                  >
+                    <LogOut size={13} /> Sign out
+                  </button>
+                </div>
+              )}
+            </>
+          )}
         </div>
       </div>
     </header>

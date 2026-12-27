@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getLocalUser } from "@/lib/auth";
+import { requireUser } from "@/lib/api";
 import { decryptSecret } from "@/lib/crypto";
 import { getProviderAdapter } from "@/lib/ai/providers";
 import { jsonError } from "@/lib/api";
@@ -10,7 +10,7 @@ import { jsonError } from "@/lib/api";
 export async function POST(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const user = await getLocalUser();
+    const user = await requireUser();
     const record = await prisma.aiProvider.findFirst({ where: { id, userId: user.id } });
     if (!record) return NextResponse.json({ error: "Provider not found" }, { status: 404 });
     const adapter = getProviderAdapter(record.provider);

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getLocalUser } from "@/lib/auth";
+import { requireUser } from "@/lib/api";
 import { devServerRegistry } from "@/lib/server/dev-server";
 import { isPortOpen } from "@/lib/server/ports";
 
@@ -15,7 +15,12 @@ const HOP_BY_HOP = new Set([
 // same origin. Websocket upgrades (Vite/Next HMR) are handled in server.mjs.
 async function proxy(req: NextRequest, params: Promise<{ id: string; path?: string[] }>) {
   const { id, path = [] } = await params;
-  const user = await getLocalUser();
+  let user;
+  try {
+    user = await requireUser();
+  } catch {
+    return new NextResponse("Sign in required", { status: 401 });
+  }
   const project = await prisma.project.findFirst({ where: { id, ownerId: user.id } });
   if (!project) return new NextResponse("Project not found", { status: 404 });
 

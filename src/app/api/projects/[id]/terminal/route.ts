@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getLocalUser } from "@/lib/auth";
 import { decryptSecret } from "@/lib/crypto";
+import { requireUser } from "@/lib/api";
 import { terminalManager, clampSize, type TerminalCli } from "@/lib/server/terminal-manager";
 import { ensureWorkspace } from "@/lib/workspace";
 import { jsonError } from "@/lib/api";
@@ -19,17 +19,21 @@ function parseCli(value: unknown): TerminalCli {
 }
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const user = await getLocalUser();
-  const project = await prisma.project.findFirst({ where: { id, ownerId: user.id } });
-  if (!project) return NextResponse.json({ error: "Project not found" }, { status: 404 });
-  return NextResponse.json({ sessions: terminalManager.list(id) });
+  try {
+    const { id } = await params;
+    const user = await requireUser();
+    const project = await prisma.project.findFirst({ where: { id, ownerId: user.id } });
+    if (!project) return NextResponse.json({ error: "Project not found" }, { status: 404 });
+    return NextResponse.json({ sessions: terminalManager.list(id) });
+  } catch (err) {
+    return jsonError(err);
+  }
 }
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const user = await getLocalUser();
+    const user = await requireUser();
     const project = await prisma.project.findFirst({ where: { id, ownerId: user.id } });
     if (!project) return NextResponse.json({ error: "Project not found" }, { status: 404 });
     const body = await req.json().catch(() => ({}));
