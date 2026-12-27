@@ -80,10 +80,17 @@ export function TerminalPanel({
     [store],
   );
   const [menuOpen, setMenuOpen] = useState(false);
+  const [serverless, setServerless] = useState<boolean | null>(null);
   const [isMobile, setIsMobile] = useState(false);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const hostRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    api<{ serverless: boolean }>("/api/runtime")
+      .then((d) => setServerless(d.serverless))
+      .catch(() => setServerless(false));
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia("(pointer: coarse)");
@@ -210,6 +217,8 @@ export function TerminalPanel({
   );
 
   useEffect(() => {
+    if (serverless === null) return; // wait for the runtime check
+    if (serverless) return; // serverless hosts cannot keep a shell alive
     if (store.booted || store.sessions.length > 0) {
       // Reattaching after a remount: keep the existing shells.
       setActiveId(store.activeId ?? store.sessions[0]?.id ?? null);
@@ -217,7 +226,7 @@ export function TerminalPanel({
     }
     store.booted = true;
     spawn("bash");
-  }, [spawn, store, setActiveId]);
+  }, [spawn, store, setActiveId, serverless]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -324,34 +333,36 @@ export function TerminalPanel({
           ))}
         </div>
 
-        <div className="relative">
-          <button
-            onClick={() => setMenuOpen((v) => !v)}
-            className="flex items-center gap-1 rounded-full px-2 py-1 text-[11.5px] text-ink-2 hover:bg-bg-2 hover:text-ink"
-            aria-haspopup="menu"
-            aria-expanded={menuOpen}
-          >
-            <Plus size={13} /> New <ChevronDown size={11} />
-          </button>
-          {menuOpen && (
-            <div
-              role="menu"
-              className="absolute right-0 top-7 z-50 w-48 overflow-hidden rounded-xl border border-line bg-white/95 py-1 text-[12px] shadow-[0_20px_50px_-15px_rgba(30,80,160,0.35)] backdrop-blur-xl"
+        {!serverless && (
+          <div className="relative">
+            <button
+              onClick={() => setMenuOpen((v) => !v)}
+              className="flex items-center gap-1 rounded-full px-2 py-1 text-[11.5px] text-ink-2 hover:bg-bg-2 hover:text-ink"
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
             >
-              {CLI_CHOICES.map((c) => (
-                <button
-                  key={c.id}
-                  role="menuitem"
-                  onClick={() => spawn(c.id)}
-                  className="flex w-full items-center justify-between px-3 py-1.5 text-left hover:bg-bg-2"
-                >
-                  <span className="font-medium">{c.label}</span>
-                  <span className="text-[10.5px] text-ink-2">{c.hint}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+              <Plus size={13} /> New <ChevronDown size={11} />
+            </button>
+            {menuOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 top-7 z-50 w-48 overflow-hidden rounded-xl border border-line bg-white/95 py-1 text-[12px] shadow-[0_20px_50px_-15px_rgba(30,80,160,0.35)] backdrop-blur-xl"
+              >
+                {CLI_CHOICES.map((c) => (
+                  <button
+                    key={c.id}
+                    role="menuitem"
+                    onClick={() => spawn(c.id)}
+                    className="flex w-full items-center justify-between px-3 py-1.5 text-left hover:bg-bg-2"
+                  >
+                    <span className="font-medium">{c.label}</span>
+                    <span className="text-[10.5px] text-ink-2">{c.hint}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {onToggleFullscreen && (
           <button
@@ -390,11 +401,22 @@ export function TerminalPanel({
       </div>
 
       <div className="relative min-h-0 flex-1">
-        <div
-          ref={hostRef}
-          className="absolute inset-0 px-2 pb-1 pt-1"
-          onClick={() => terminals.get(activeId ?? "")?.term.focus()}
-        />
+        {serverless ? (
+          <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
+            <p className="text-[13px] font-medium">The terminal needs the local CodeMind server</p>
+            <p className="max-w-[340px] text-[12px] leading-relaxed text-ink-2">
+              This hosted copy runs serverless, which cannot keep a shell alive between requests. Run CodeMind on
+              your own machine or phone (<code className="font-mono text-[11px]">node server.mjs</code>) for the
+              full terminal, opencode, Claude Code and Codex.
+            </p>
+          </div>
+        ) : (
+          <div
+            ref={hostRef}
+            className="absolute inset-0 px-2 pb-1 pt-1"
+            onClick={() => terminals.get(activeId ?? "")?.term.focus()}
+          />
+        )}
         {error && (
           <div className="absolute inset-x-3 bottom-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-[11.5px] text-red-600">
             {error}

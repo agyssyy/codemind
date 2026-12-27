@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/api";
 import { terminalManager, clampSize, type TerminalCli } from "@/lib/server/terminal-manager";
 import { ensureWorkspace } from "@/lib/workspace";
 import { jsonError } from "@/lib/api";
+import { isServerless } from "@/lib/server/runtime";
 
 const CLI_COMMANDS: Record<TerminalCli, string> = {
   bash: "exec /bin/bash -i",
@@ -12,7 +13,7 @@ const CLI_COMMANDS: Record<TerminalCli, string> = {
   // background service (which binds a fixed port and fails when a second
   // workspace, or a leftover service, already owns it).
   opencode:
-    "command -v opencode >/dev/null 2>&1 || npm install -g opencode-ai; exec opencode --standalone",
+    "command -v opencode >/dev/null 2>&1 || npm install -g @opencode/cli; exec opencode --standalone",
   claude:
     "command -v claude >/dev/null 2>&1 || npm install -g @anthropic-ai/claude-code; exec claude",
   codex: "command -v codex >/dev/null 2>&1 || npm install -g @openai/codex; exec codex",
@@ -36,6 +37,12 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    if (isServerless()) {
+      return NextResponse.json(
+        { error: "The interactive terminal needs the always-on CodeMind server - serverless hosting cannot keep a shell alive." },
+        { status: 501 },
+      );
+    }
     const { id } = await params;
     const user = await requireUser();
     const project = await prisma.project.findFirst({ where: { id, ownerId: user.id } });
