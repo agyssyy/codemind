@@ -27,6 +27,10 @@ interface TermEntry {
   fit: FitAddon;
   stream?: EventSource;
   retries?: number;
+  // Input is queued and sent strictly one request at a time. Firing one POST
+  // per keystroke lets them arrive out of order and scramble what you type.
+  pending?: string;
+  sending?: boolean;
 }
 
 // Terminals live outside React so a session keeps its screen and history when
@@ -136,6 +140,38 @@ export function TerminalPanel({
     return entry;
   }, []);
 
+  const flushInput = useCallback(async (id: string) => {
+    const entry = terminals.get(id);
+    if (!entry) return;
+    if (entry.sending) return;
+    if (!entry.pending) return;
+    entry.sending = true;
+    while (entry.pending) {
+      const data = entry.pending;
+      entry.pending = "";
+      try {
+        await fetch(`/api/terminal/${id}`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ data }),
+        });
+      } catch {
+        // dropped: the next keystroke will retry the queue
+      }
+    }
+    entry.sending = false;
+  }, []);
+
+  const sendInput = useCallback(
+    (id: string, data: string) => {
+      const entry = terminals.get(id);
+      if (!entry) return;
+      entry.pending = (entry.pending ?? "") + data;
+      void flushInput(id);
+    },
+    [flushInput],
+  );
+
   const attachStream = useCallback((id: string) => {
     const entry = terminals.get(id);
     if (!entry || entry.stream) return;
@@ -213,13 +249,7 @@ export function TerminalPanel({
       entry.term.focus();
     });
 
-    const input = entry.term.onData((data) => {
-      fetch(`/api/terminal/${activeId}`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ data }),
-      }).catch(() => {});
-    });
+    const input = entry.term.onData((data) => sendInput(activeId, data));
     let resizeTimer: ReturnType<typeof setTimeout> | undefined;
     const resize = () => {
       clearTimeout(resizeTimer);
@@ -241,17 +271,13 @@ export function TerminalPanel({
       // the instance (and its scrollback) stays in the map.
       if (entry.term.element?.parentElement === host) entry.term.element.remove();
     };
-  }, [activeId, attachStream, getTerminal]);
+  }, [activeId, attachStream, getTerminal, sendInput]);
 
   // Mobile sends messages through a plain input instead of the soft keyboard
   // fighting with xterm's key handling.
   function sendDraft() {
     if (!activeId || !draft) return;
-    fetch(`/api/terminal/${activeId}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ data: draft + "\r" }),
-    }).catch(() => {});
+    sendInput(activeId, draft + "\r");
     setDraft("");
   }
 
@@ -270,7 +296,7 @@ export function TerminalPanel({
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-bg">
-      <div className="flex h-9 shrink-0 items-center gap-1 border-b border-line bg-white/70 px-2 backdrop-blur-xl">
+      <div className="relative z-20 flex h-9 shrink-0 items-center gap-1 border-b border-line bg-white/70 px-2 backdrop-blur-xl">
         <span className="mr-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink-2">Terminal</span>
         <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
           {sessions.map((s, i) => (
@@ -310,7 +336,7 @@ export function TerminalPanel({
           {menuOpen && (
             <div
               role="menu"
-              className="absolute right-0 top-7 z-30 w-48 overflow-hidden rounded-xl border border-line bg-white/95 py-1 text-[12px] shadow-[0_20px_50px_-15px_rgba(30,80,160,0.35)] backdrop-blur-xl"
+              className="absolute right-0 top-7 z-50 w-48 overflow-hidden rounded-xl border border-line bg-white/95 py-1 text-[12px] shadow-[0_20px_50px_-15px_rgba(30,80,160,0.35)] backdrop-blur-xl"
             >
               {CLI_CHOICES.map((c) => (
                 <button

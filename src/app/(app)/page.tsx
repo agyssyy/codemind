@@ -64,10 +64,10 @@ export default function DashboardPage() {
                 <Plus size={15} strokeWidth={2.5} /> New project
               </button>
               <Link
-                href="/templates"
+                href="/projects"
                 className="underline-link flex items-center gap-1.5 px-1 py-2.5 text-[13.5px] font-medium text-ink-2 hover:text-ink"
               >
-                Browse templates <ArrowRight size={14} />
+                View projects <ArrowRight size={14} />
               </Link>
             </div>
           </div>

@@ -8,7 +8,11 @@ import { jsonError } from "@/lib/api";
 
 const CLI_COMMANDS: Record<TerminalCli, string> = {
   bash: "exec /bin/bash -i",
-  opencode: "command -v opencode >/dev/null 2>&1 || npm install -g opencode-ai; exec opencode",
+  // --standalone runs a private per-workspace server instead of the shared
+  // background service (which binds a fixed port and fails when a second
+  // workspace, or a leftover service, already owns it).
+  opencode:
+    "command -v opencode >/dev/null 2>&1 || npm install -g opencode-ai; exec opencode --standalone",
   claude:
     "command -v claude >/dev/null 2>&1 || npm install -g @anthropic-ai/claude-code; exec claude",
   codex: "command -v codex >/dev/null 2>&1 || npm install -g @openai/codex; exec codex",

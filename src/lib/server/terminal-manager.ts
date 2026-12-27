@@ -169,7 +169,51 @@ class TerminalManager extends EventEmitter {
     };
     this.sessions.set(id, session);
 
-    shell.onData((text) => {
+    // In this container the shell prints "groups: cannot find name for group
+    // ID …" on every start; keep it out of the terminal so the first screen
+    // is the prompt. Lines can arrive split across chunks, so filter per line
+    // with a small carry buffer, and flush the carry as soon as it stops
+    // looking like noise (e.g. the prompt arrives without a trailing newline).
+    let noiseCarry = "";
+    let startupNoise = true;
+    const NOISE_PREFIX = "groups: cannot find name for group ID ";
+    const NOISE_LINE = /^groups: cannot find name for group ID \d+$/;
+    shell.onData((raw) => {
+      let text = raw;
+      if (startupNoise) {
+        noiseCarry += raw;
+        const parts = noiseCarry.split("\n");
+        const tail = parts.pop() ?? "";
+        const kept = parts.filter((line) => !NOISE_LINE.test(line.replace(/\r$/, "")));
+        let emitted = kept.length ? kept.join("\n") + "\n" : "";
+        // Decide about the unterminated tail: still noise, or real output?
+        const tailClean = tail.replace(/\r$/, "");
+        const tailLooksLikeNoise =
+          tailClean.length === 0 ||
+          NOISE_LINE.test(tailClean) ||
+          NOISE_PREFIX.startsWith(tailClean.slice(0, NOISE_PREFIX.length)) && tailClean.length <= NOISE_PREFIX.length + 4;
+        if (tailClean && !tailLooksLikeNoise) {
+          // Real output (prompt, a command, etc.): end filtering, flush the tail.
+          startupNoise = false;
+          emitted += tail;
+          noiseCarry = "";
+        } else if (parts.some((line) => !NOISE_LINE.test(line.replace(/\r$/, "")))) {
+          // A real line went by; the tail is the start of the prompt.
+          startupNoise = false;
+          emitted += tail;
+          noiseCarry = "";
+        } else {
+          noiseCarry = tail;
+          if (noiseCarry.length > 200) {
+            // Noisy but unusual: give up filtering and pass it through.
+            startupNoise = false;
+            emitted += noiseCarry;
+            noiseCarry = "";
+          }
+        }
+        text = emitted;
+      }
+      if (!text) return;
       session.buffer = (session.buffer + text).slice(-MAX_BUFFER);
       this.emit("data", id, text);
     });
