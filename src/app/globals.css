@@ -1,17 +1,23 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #f6faff;
-  --color-bg-2: #eaf3fd;
+  --color-bg: #f3f6fb;
+  --color-bg-2: #e8eff9;
   --color-panel: #ffffff;
-  --color-accent: #2f7cf6;
-  --color-accent-2: #0b5bd3;
-  --color-ink: #0a1424;
-  --color-ink-2: #5f7189;
-  --color-line: #dce8f7;
-  --color-mint: #b9ecc8;
+  --color-accent: #1f6bff;
+  --color-accent-2: #0a44bd;
+  --color-ink: #071124;
+  --color-ink-2: #56678a;
+  --color-line: #d5e0f0;
+  --color-mint: #9fe0b4;
+  --color-night: #060e1d;
+  --color-night-2: #0b1930;
+  --color-night-line: #1b3156;
+  --color-night-ink: #e9f1ff;
+  --color-night-ink-2: #8aa1c7;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-grotesk), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-serif: var(--font-instrument), "Iowan Old Style", Georgia, serif;
   --font-mono: var(--font-mono-jb), ui-monospace, "SF Mono", Menlo, monospace;
 }
 
@@ -37,11 +43,11 @@ h2,
 h3,
 .display {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 24%, transparent);
 }
 
 ::-webkit-scrollbar {
@@ -49,12 +55,12 @@ h3,
   height: 10px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #c9dcf4;
+  background: #c3d5ee;
   border-radius: 8px;
   border: 2px solid var(--color-bg);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #b1cbec;
+  background: #a9c2e6;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -82,6 +88,30 @@ select {
   background-color: transparent !important;
 }
 
+/* Editorial serif accent: italic Instrument Serif for emphasis words. */
+.serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Mono micro-label: numbered section markers, HUD readouts. */
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-accent-2);
+}
+
 /* Soft liquid glass button */
 .glass-button {
   position: relative;
@@ -98,7 +128,7 @@ select {
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 1),
     inset 0 -10px 18px rgba(120, 170, 255, 0.28),
-    0 12px 26px -12px rgba(47, 124, 246, 0.55);
+    0 12px 26px -12px rgba(31, 107, 255, 0.55);
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
   transition:
@@ -127,7 +157,7 @@ select {
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 1),
     inset 0 -10px 18px rgba(120, 170, 255, 0.34),
-    0 16px 34px -12px rgba(47, 124, 246, 0.65);
+    0 16px 34px -12px rgba(31, 107, 255, 0.65);
 }
 .glass-button:active {
   transform: scale(0.97);
@@ -137,7 +167,31 @@ select {
   pointer-events: none;
 }
 
-/* Faint blueprint grid + soft light washes behind the app */
+/* Primary dark action button (inverse of the glass button). */
+.ink-button {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  color: #f2f7ff;
+  background: linear-gradient(180deg, #12233f, #071124 70%);
+  border: 1px solid #1c3358;
+  box-shadow:
+    inset 0 1px 0 rgba(160, 200, 255, 0.25),
+    0 14px 30px -14px rgba(7, 17, 36, 0.7);
+  transition:
+    transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.25s ease;
+}
+.ink-button:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(160, 200, 255, 0.3),
+    0 18px 36px -14px rgba(7, 17, 36, 0.85);
+}
+.ink-button:active {
+  transform: scale(0.97);
+}
+
+/* Paper canvas: fine blueprint grid fading out, a faint top-right light. */
 .canvas-bg {
   position: relative;
 }
@@ -147,11 +201,11 @@ select {
   inset: 0;
   z-index: -2;
   background-image:
-    linear-gradient(to right, rgba(47, 124, 246, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(47, 124, 246, 0.055) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 85%);
-  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 85%);
+    linear-gradient(to right, rgba(7, 17, 36, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(7, 17, 36, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 95% 60% at 50% 0%, black 20%, transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 95% 60% at 50% 0%, black 20%, transparent 82%);
 }
 .canvas-bg::after {
   content: "";
@@ -159,12 +213,33 @@ select {
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(620px 320px at 85% -5%, rgba(47, 124, 246, 0.16), transparent 70%),
-    radial-gradient(520px 300px at 8% 18%, rgba(185, 236, 200, 0.22), transparent 70%);
+    radial-gradient(680px 360px at 92% -8%, rgba(31, 107, 255, 0.12), transparent 70%),
+    radial-gradient(520px 300px at 2% 12%, rgba(159, 224, 180, 0.16), transparent 70%);
   pointer-events: none;
 }
 
-/* Card: hairline border, crisp white, subtle floating shadow */
+/* Dark instrument panel: the 3D viewport and login brand side. */
+.panel-night {
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgba(31, 107, 255, 0.28), transparent 55%),
+    radial-gradient(90% 80% at 0% 100%, rgba(64, 180, 130, 0.14), transparent 55%),
+    linear-gradient(180deg, #0a1730 0%, #060e1d 100%);
+  border: 1px solid var(--color-night-line);
+  box-shadow:
+    inset 0 1px 0 rgba(150, 190, 255, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.02),
+    0 40px 80px -40px rgba(6, 14, 29, 0.75);
+}
+
+/* Faint dotted leader used in ledger rows. */
+.leader {
+  flex: 1;
+  margin: 0 14px;
+  border-bottom: 1px dotted rgba(7, 17, 36, 0.22);
+  transform: translateY(-5px);
+}
+
+/* Card (kept for the workspace and settings surfaces). */
 .card {
   border-radius: 16px;
   background: linear-gradient(180deg, #ffffff, #fbfdff);
@@ -177,14 +252,6 @@ select {
 .card:hover {
   border-color: #b9d2f2;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 24px 48px -26px rgba(23, 69, 137, 0.45);
-}
-
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-accent-2);
 }
 
 .chip {
@@ -220,11 +287,55 @@ select {
   transform-origin: left;
 }
 
+/* Ticker strip */
+.marquee {
+  overflow: hidden;
+  white-space: nowrap;
+  mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
+}
+.marquee-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  animation: marquee 42s linear infinite;
+  will-change: transform;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Entrance for ledger rows (staggered via inline delay). */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.rise {
+  animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+  .marquee-track {
+    animation: none !important;
   }
 }

@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Bot, ChevronLeft, Files, FolderTree, MonitorPlay, PanelRight, TerminalSquare, X } from "lucide-react";
+import { Bot, ChevronLeft, Cloud, Files, FolderTree, MonitorPlay, PanelRight, TerminalSquare, X } from "lucide-react";
 import { api, Project } from "@/lib/client-api";
 import { useWorkspace } from "@/lib/stores/workspace-store";
 import { FileExplorer } from "@/components/workspace/file-explorer";
@@ -132,16 +132,23 @@ export default function WorkspacePage() {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-bg">
-      <header className="flex h-11 shrink-0 items-center gap-1.5 border-b border-line bg-white/80 px-3 backdrop-blur-xl sm:gap-3">
+      <header className="flex h-12 shrink-0 items-center gap-1.5 border-b border-night-line bg-night px-3 text-night-ink sm:gap-3">
         <Link
           href="/projects"
-          className="flex items-center gap-1 rounded-full px-2 py-1 text-[12px] text-ink-2 hover:bg-bg-2 hover:text-ink"
+          className="flex items-center gap-1 rounded-full px-2 py-1 text-[12px] text-night-ink-2 transition hover:bg-white/5 hover:text-white"
         >
           <ChevronLeft size={14} />
           <span className="hidden sm:inline">Projects</span>
         </Link>
-        <span className="min-w-0 truncate text-[13px] font-semibold">{project?.name ?? "…"}</span>
-        <span className="chip hidden sm:inline-flex">workspace</span>
+        <span className="hidden items-center gap-2 sm:flex">
+          <span className="grid size-6 place-items-center rounded-[7px] bg-accent text-white">
+            <Cloud size={13} strokeWidth={2.4} />
+          </span>
+        </span>
+        <span className="min-w-0 truncate text-[13px] font-semibold text-white">{project?.name ?? "…"}</span>
+        <span className="mono-label hidden rounded-full border border-night-line px-2 py-0.5 text-night-ink-2 sm:inline-flex">
+          workspace
+        </span>
 
         <div className="ml-auto flex items-center gap-1">
           <ToolbarToggle
@@ -267,7 +274,7 @@ export default function WorkspacePage() {
         <div className="fixed inset-0 z-40 flex flex-col bg-bg">{sidePanel}</div>
       )}
 
-      <footer className="flex h-6 shrink-0 items-center gap-3 border-t border-line bg-white/80 px-3 font-mono text-[10.5px] text-ink-2">
+      <footer className="flex h-6 shrink-0 items-center gap-3 border-t border-night-line bg-night px-3 font-mono text-[10.5px] text-night-ink-2">
         <span className="flex items-center gap-1">
           <FolderTree size={10} /> {projectId.slice(0, 12)}
         </span>
@@ -321,8 +328,8 @@ function ToolbarToggle({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] transition",
-        active ? "bg-accent/10 text-accent-2" : "text-ink-2 hover:bg-bg-2 hover:text-ink",
+        "flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11.5px] transition",
+        active ? "bg-accent/25 text-[#a9c8ff]" : "text-night-ink-2 hover:bg-white/5 hover:text-white",
         mobileOnly && "md:hidden",
       )}
     >

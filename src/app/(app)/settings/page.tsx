@@ -92,10 +92,17 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-      <p className="eyebrow mb-3">Configuration</p>
-      <h1 className="text-[30px] font-semibold tracking-tight">Settings</h1>
-      <p className="mt-1.5 text-[13px] text-ink-2">Configure AI coding providers for CodeMind.</p>
+    <div className="mx-auto max-w-3xl px-4 pb-28 pt-12 sm:px-6 sm:pb-16 sm:pt-16">
+      <p className="mono-label mb-4 flex items-center gap-3 text-accent-2">
+        <span className="inline-block h-px w-8 bg-accent-2/60" />
+        Configuration
+      </p>
+      <h1 className="text-[44px] font-semibold leading-[0.98] tracking-[-0.035em] sm:text-[56px]">
+        Studio <span className="serif text-accent">settings.</span>
+      </h1>
+      <p className="mt-4 max-w-md text-[14px] leading-relaxed text-ink-2">
+        AI providers and the terminal toolchain. Everything is stored encrypted on this machine.
+      </p>
 
       <section className="card mt-8">
         <header className="border-b border-line px-6 py-4">

@@ -63,7 +63,10 @@ export function NewProjectDialog({ open, onClose }: { open: boolean; onClose: ()
             aria-label="New project"
           >
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-[17px] font-semibold">New project</h2>
+              <div>
+                <p className="mono-label mb-1.5 text-accent-2">Workspace</p>
+                <h2 className="text-[20px] font-semibold tracking-tight">New <span className="serif text-accent">project.</span></h2>
+              </div>
               <button onClick={onClose} className="rounded-md p-1 text-ink-2 hover:bg-panel hover:text-ink" aria-label="Close">
                 <X size={16} />
               </button>
@@ -91,7 +94,7 @@ export function NewProjectDialog({ open, onClose }: { open: boolean; onClose: ()
               <button
                 onClick={create}
                 disabled={!name.trim() || busy}
-                className="glass-button px-4 py-2 text-[13px] font-semibold"
+                className="ink-button px-4 py-2 text-[13px] font-semibold"
               >
                 {busy ? "Creating…" : "Create project"}
               </button>
