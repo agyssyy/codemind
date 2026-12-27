@@ -221,6 +221,8 @@ export default function SettingsPage() {
         )}
       </section>
 
+      <TerminalToolsSection />
+
       <section className="card mt-4 p-6">
         <h2 className="text-[14px] font-semibold">Security notes</h2>
         <ul className="mt-2 list-disc space-y-1 pl-4 text-[12px] leading-relaxed text-ink-2">
@@ -242,3 +244,101 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
+
+
+interface ToolInfo {
+  name: string;
+  ok: boolean;
+  version: string | null;
+}
+
+// Terminal toolchain (~800 MB): node, npm, tsc, opencode, python, pip, tree, git.
+function TerminalToolsSection() {
+  const [tools, setTools] = useState<ToolInfo[] | null>(null);
+  const [serverless, setServerless] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [log, setLog] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  async function load() {
+    try {
+      const d = await api<{ tools: ToolInfo[]; serverless: boolean }>("/api/tools");
+      setTools(d.tools);
+      setServerless(d.serverless);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not check terminal tools");
+    }
+  }
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  async function install() {
+    setBusy(true);
+    setError(null);
+    setLog([]);
+    try {
+      const d = await api<{ ok: boolean; log: string[] }>("/api/tools", { method: "POST" });
+      setLog(d.log);
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Install failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const missing = tools?.filter((t) => !t.ok) ?? [];
+
+  return (
+    <section className="card mt-4">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-4">
+        <div>
+          <h2 className="text-[14px] font-semibold">Terminal tools</h2>
+          <p className="mt-0.5 text-[12px] text-ink-2">
+            The terminal runtime (~800 MB): node, npm, tsc, opencode, python3, pip, tree and git.
+          </p>
+        </div>
+        <button
+          onClick={install}
+          disabled={busy || serverless}
+          className="glass-button px-3.5 py-2 text-[12.5px] font-semibold"
+          title={serverless ? "Not available on serverless" : "Install or repair the terminal toolchain"}
+        >
+          {busy ? "Installing…" : missing.length ? "Install missing" : "Reinstall / repair"}
+        </button>
+      </header>
+      <div className="p-6">
+        {tools === null ? (
+          <div className="grid gap-2 sm:grid-cols-2">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="h-8 animate-pulse rounded-lg border border-line bg-bg-2" />
+            ))}
+          </div>
+        ) : (
+          <ul className="grid gap-1.5 sm:grid-cols-2">
+            {tools.map((t) => (
+              <li key={t.name} className="flex items-center gap-2.5 rounded-lg border border-line px-3 py-2 text-[12px]">
+                <span className={t.ok ? "size-1.5 shrink-0 rounded-full bg-emerald-500" : "size-1.5 shrink-0 rounded-full bg-red-400"} />
+                <span className="w-16 shrink-0 font-mono font-medium">{t.name}</span>
+                <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-ink-2">{t.version ?? "missing"}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {serverless && (
+          <p className="mt-3 text-[12px] text-ink-2">
+            On serverless hosting the terminal tools cannot run; use the local CodeMind server for the full toolchain.
+          </p>
+        )}
+        {error && <p className="mt-3 text-[12px] text-red-500">{error}</p>}
+        {log.length > 0 && (
+          <pre className="mt-3 max-h-40 overflow-auto rounded-lg border border-line bg-bg-2 p-2.5 font-mono text-[11px] leading-relaxed text-ink-2">
+            {log.join("\n")}
+          </pre>
+        )}
+      </div>
+    </section>
+  );
+}

@@ -6,10 +6,13 @@
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && prisma db push --skip-generate && next build",
-    "start": "next start",
+    "start": "node server.mjs",
     "db:push": "prisma db push",
     "db:generate": "prisma generate",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "tools:bootstrap": "node scripts/bootstrap-tools.mjs",
+    "tools:status": "node scripts/bootstrap-tools.mjs --status",
+    "prestart": "node scripts/bootstrap-tools.mjs"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.6.0",

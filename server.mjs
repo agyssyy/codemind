@@ -2,8 +2,18 @@
 // carry the dev server's HMR socket (Vite / Next) through the same origin.
 import { createServer } from "node:http";
 import { parse } from "node:url";
+import { spawnSync } from "node:child_process";
+import path from "node:path";
 import net from "node:net";
 import next from "next";
+
+// Terminal toolchain (~800 MB: node, npm, tsc, opencode, python, tree, git).
+// Installed on start if missing; skipped where it cannot work (serverless).
+if (!process.env.VERCEL && !process.env.CODEMIND_SKIP_TOOLCHAIN_BOOTSTRAP) {
+  const bootstrap = path.join(process.cwd(), "scripts", "bootstrap-tools.mjs");
+  const result = spawnSync(process.execPath, [bootstrap], { stdio: "inherit" });
+  if (result.status !== 0) console.warn("[tools] toolchain bootstrap did not complete; terminals may lack tools");
+}
 
 const port = Number(process.env.CODEMIND_PORT || process.env.PORT || 3000);
 const hostname = process.env.HOST || "0.0.0.0";
