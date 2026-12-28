@@ -2,15 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowUpRight, Ellipsis, FolderCode, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowUpRight, FolderCode, Pencil, Plus, Trash2 } from "lucide-react";
 import { api, Project } from "@/lib/client-api";
 import { NewProjectDialog } from "@/components/new-project-dialog";
 
 function fmt(iso: string) {
-  return new Date(iso)
-    .toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
-    .toUpperCase();
+  return new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
 export default function ProjectsPage() {
@@ -49,114 +46,94 @@ export default function ProjectsPage() {
     load();
   }
 
-  const total = projects?.length ?? 0;
-
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-28 pt-12 sm:px-6 sm:pb-16 sm:pt-16">
-      {/* Masthead */}
-      <div className="flex flex-wrap items-end justify-between gap-6 border-b border-ink/15 pb-8">
+    <div className="mx-auto max-w-6xl px-4 pb-28 pt-10 sm:px-6 sm:pb-16">
+      <div className="flex flex-wrap items-end justify-between gap-6 pb-8">
         <div>
-          <p className="mono-label mb-4 flex items-center gap-3 text-accent-2">
-            <span className="inline-block h-px w-8 bg-accent-2/60" />
-            Index · {projects === null ? "—" : String(total).padStart(2, "0")} workspaces
-          </p>
-          <h1 className="text-[44px] font-semibold leading-[0.98] tracking-[-0.035em] sm:text-[60px]">
-            Your <span className="serif text-accent">projects.</span>
-          </h1>
-          <p className="mt-4 max-w-md text-[14px] leading-relaxed text-ink-2">
-            Every project is a real folder on disk with its own shell, preview and files. Private to your account.
+          <h1 className="text-[32px] font-medium leading-tight tracking-[-0.03em] text-ink">Projects</h1>
+          <p className="mt-2 max-w-[32rem] text-[16px] leading-[1.6] text-ink-2">
+            Each project is a directory on disk with its own shell, preview and files. Only your account can open
+            them.
           </p>
         </div>
-        <button
-          onClick={() => setDialogOpen(true)}
-          className="ink-button flex items-center gap-2 px-5 py-3 text-[13.5px] font-semibold"
-        >
-          <Plus size={15} strokeWidth={2.5} /> New project
+        <button onClick={() => setDialogOpen(true)} className="btn btn-primary">
+          <Plus size={16} strokeWidth={1.5} /> New project
         </button>
       </div>
 
-      {error && <p className="mt-4 text-[12px] text-red-500">{error}</p>}
+      {error && <p className="mb-4 text-[13px] text-bad">{error}</p>}
 
       {projects === null ? (
-        <div className="mt-6 space-y-2">
+        <div className="border-t border-line">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-16 animate-pulse rounded-lg border border-line bg-white/60" />
+            <div key={i} className="h-16 border-b border-line" />
           ))}
         </div>
       ) : projects.length === 0 ? (
-        <div className="mt-10 flex flex-col items-start gap-4 rounded-2xl border border-dashed border-line bg-white/50 p-10">
-          <span className="grid size-11 place-items-center rounded-xl bg-accent/10 text-accent">
-            <FolderCode size={20} />
+        <div className="flex flex-col items-start gap-4 border-t border-line py-12">
+          <span className="grid size-10 place-items-center rounded-[10px] bg-bg-2 text-ink-2">
+            <FolderCode size={16} strokeWidth={1.5} />
           </span>
           <div>
-            <p className="text-[16px] font-medium">Nothing here yet</p>
-            <p className="mt-1 max-w-sm text-[13px] leading-relaxed text-ink-2">
-              Create a project and you get an empty workspace, a terminal and a preview waiting for your first file.
+            <p className="text-[16px] font-medium text-ink">No projects yet</p>
+            <p className="mt-1 max-w-[28rem] text-[14px] leading-[1.6] text-ink-2">
+              Create one and you get an empty workspace, a terminal and a preview waiting for your first file.
             </p>
           </div>
-          <button onClick={() => setDialogOpen(true)} className="ink-button px-4 py-2 text-[13px] font-semibold">
-            Create the first one
+          <button onClick={() => setDialogOpen(true)} className="btn btn-primary btn-sm">
+            New project
           </button>
         </div>
       ) : (
-        <ol className="mt-2">
-          {projects.map((p, i) => (
-            <motion.li
-              key={p.id}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: Math.min(i * 0.04, 0.3), ease: [0.2, 0.8, 0.2, 1] }}
-              className="relative border-b border-ink/15"
-            >
-              <Link
-                href={`/workspace/${p.id}`}
-                className="group grid grid-cols-[36px_1fr_auto] items-center gap-3 py-5 transition-colors hover:bg-white/70 sm:grid-cols-[52px_1fr_140px_190px_auto] sm:gap-5 sm:px-2"
-              >
-                <span className="font-mono text-[11px] text-ink-2">{String(i + 1).padStart(2, "0")}</span>
-                <div className="min-w-0">
-                  <span className="block truncate text-[19px] font-medium tracking-tight transition group-hover:text-accent-2 sm:text-[22px]">
-                    {p.name}
-                  </span>
-                  <span className="mono-label mt-1 block text-ink-2 sm:hidden">{fmt(p.updatedAt)}</span>
-                </div>
-                <span className="mono-label hidden text-ink-2 sm:inline">workspace</span>
-                <span className="mono-label hidden text-ink-2 sm:inline">{fmt(p.updatedAt)}</span>
-                <span className="mr-8 grid size-9 place-items-center rounded-full border border-line bg-white text-ink-2 transition group-hover:border-accent group-hover:bg-accent group-hover:text-white sm:mr-10">
-                  <ArrowUpRight size={15} />
+        <>
+          <div className="grid h-9 grid-cols-[36px_1fr_auto] items-center gap-4 border-y border-line px-1 text-[12px] text-ink-3 sm:grid-cols-[36px_1fr_160px_170px_64px]">
+            <span className="hidden sm:block">#</span>
+            <span>Name</span>
+            <span className="hidden sm:block">Type</span>
+            <span className="hidden sm:block">Updated</span>
+            <span className="hidden text-right sm:block">Open</span>
+          </div>
+          <ol>
+            {projects.map((p, i) => (
+              <li key={p.id} className="relative grid h-16 grid-cols-[36px_1fr_auto] items-center gap-4 border-b border-line px-1 transition-colors hover:bg-panel sm:grid-cols-[36px_1fr_160px_170px_64px]">
+                <Link href={`/workspace/${p.id}`} className="absolute inset-0" aria-label={`Open ${p.name}`} />
+                <span className="font-mono text-[12px] text-ink-3 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                <span className="min-w-0 truncate text-[16px] font-medium tracking-[-0.01em] text-ink">{p.name}</span>
+                <span className="hidden text-[13px] text-ink-3 sm:block">workspace</span>
+                <span className="hidden text-[13px] text-ink-3 tabular-nums sm:block">{fmt(p.updatedAt)}</span>
+                <span className="hidden justify-end sm:flex">
+                  <ArrowUpRight size={16} strokeWidth={1.5} className="text-ink-3" />
                 </span>
-              </Link>
 
-              <div className="absolute right-0 top-1/2 -translate-y-1/2">
-                <button
-                  onClick={() => setMenuFor(menuFor === p.id ? null : p.id)}
-                  className="rounded-full p-1.5 text-ink-2 hover:bg-bg-2 hover:text-ink"
-                  aria-label="Project menu"
-                >
-                  <Ellipsis size={16} />
-                </button>
-                {menuFor === p.id && (
-                  <div className="absolute right-0 top-9 z-20 w-36 overflow-hidden rounded-xl border border-line bg-white/95 py-1 text-[12.5px] shadow-[0_20px_50px_-15px_rgba(30,80,160,0.35)] backdrop-blur-xl">
-                    <button onClick={() => rename(p)} className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-bg-2">
-                      <Pencil size={13} /> Rename
-                    </button>
-                    <button
-                      onClick={() => remove(p)}
-                      className="flex w-full items-center gap-2 px-3 py-2 text-left text-red-500 hover:bg-bg-2"
+                <div className="relative z-10 flex justify-end">
+                  <button
+                    onClick={() => setMenuFor(menuFor === p.id ? null : p.id)}
+                    className="rounded-md px-2 py-1 text-[13px] text-ink-3 transition-colors hover:bg-bg-2 hover:text-ink"
+                    aria-label={`Actions for ${p.name}`}
+                    aria-haspopup="menu"
+                    aria-expanded={menuFor === p.id}
+                  >
+                    ⋯
+                  </button>
+                  {menuFor === p.id && (
+                    <div
+                      role="menu"
+                      className="absolute right-0 top-9 z-20 w-40 overflow-hidden rounded-[10px] border border-line bg-panel py-1 text-[13px] shadow-[0_8px_24px_rgba(0,0,0,0.06)]"
                     >
-                      <Trash2 size={13} /> Delete
-                    </button>
-                  </div>
-                )}
-              </div>
-            </motion.li>
-          ))}
-        </ol>
+                      <button onClick={() => rename(p)} role="menuitem" className="flex w-full items-center gap-2 px-3 py-2 text-left text-ink-2 transition-colors hover:bg-bg-2 hover:text-ink">
+                        <Pencil size={16} strokeWidth={1.5} /> Rename
+                      </button>
+                      <button onClick={() => remove(p)} role="menuitem" className="flex w-full items-center gap-2 px-3 py-2 text-left text-bad transition-colors hover:bg-bg-2">
+                        <Trash2 size={16} strokeWidth={1.5} /> Delete
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </>
       )}
-
-      {/* closing note */}
-      <p className="mono-label mt-10 text-ink-2/70">
-        {projects && projects.length > 0 ? "Click a row to open its workspace" : "CodeMind · private workspaces"}
-      </p>
 
       <NewProjectDialog open={dialogOpen} onClose={() => setDialogOpen(false)} />
     </div>

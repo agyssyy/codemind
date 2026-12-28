@@ -109,12 +109,12 @@ export default function WorkspacePage() {
 
   const sidePanel = (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex h-9 shrink-0 items-center gap-1 border-b border-line bg-white/70 px-2 backdrop-blur-xl">
-        <SideTabButton active={sideTab === "preview"} onClick={() => setSideTab("preview")} icon={<MonitorPlay size={12} />}>
+      <div className="flex h-10 shrink-0 items-center gap-1 border-b border-line bg-night-deep px-2">
+        <SideTabButton active={sideTab === "preview"} onClick={() => setSideTab("preview")} icon={<MonitorPlay size={16} strokeWidth={1.5} />}>
           Preview
         </SideTabButton>
-        <SideTabButton active={sideTab === "ai"} onClick={() => setSideTab("ai")} icon={<Bot size={12} />}>
-          AI
+        <SideTabButton active={sideTab === "ai"} onClick={() => setSideTab("ai")} icon={<Bot size={16} strokeWidth={1.5} />}>
+          Assistant
         </SideTabButton>
         {isNarrowSide && (
           <button
@@ -131,24 +131,22 @@ export default function WorkspacePage() {
   );
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-bg">
-      <header className="flex h-12 shrink-0 items-center gap-1.5 border-b border-night-line bg-night px-3 text-night-ink sm:gap-3">
+    <div className="night flex h-dvh flex-col overflow-hidden">
+      <header className="flex h-12 shrink-0 items-center gap-1.5 border-b border-line bg-night-deep px-3 text-night-ink sm:gap-3">
         <Link
           href="/projects"
-          className="flex items-center gap-1 rounded-full px-2 py-1 text-[12px] text-night-ink-2 transition hover:bg-white/5 hover:text-white"
+          className="flex h-8 items-center gap-1 rounded-[8px] px-2 text-[13px] text-ink-2 transition-colors hover:bg-night-raised hover:text-ink"
         >
-          <ChevronLeft size={14} />
+          <ChevronLeft size={16} strokeWidth={1.5} />
           <span className="hidden sm:inline">Projects</span>
         </Link>
         <span className="hidden items-center gap-2 sm:flex">
-          <span className="grid size-6 place-items-center rounded-[7px] bg-accent text-white">
-            <Cloud size={13} strokeWidth={2.4} />
+          <span className="grid size-6 place-items-center rounded-[6px] bg-night-ink text-night-deep">
+            <Cloud size={14} strokeWidth={2} />
           </span>
         </span>
         <span className="min-w-0 truncate text-[13px] font-semibold text-white">{project?.name ?? "…"}</span>
-        <span className="mono-label hidden rounded-full border border-night-line px-2 py-0.5 text-night-ink-2 sm:inline-flex">
-          workspace
-        </span>
+        <span className="hidden text-[13px] text-ink-3 sm:inline">workspace</span>
 
         <div className="ml-auto flex items-center gap-1">
           <ToolbarToggle
@@ -157,10 +155,10 @@ export default function WorkspacePage() {
             label="Files"
             mobileOnly
           >
-            <Files size={13} />
+            <Files size={16} strokeWidth={1.5} />
           </ToolbarToggle>
           <ToolbarToggle active={terminalVisible} onClick={toggleTerminal} label="Terminal">
-            <TerminalSquare size={13} />
+            <TerminalSquare size={16} strokeWidth={1.5} />
           </ToolbarToggle>
           {isNarrowSide ? (
             <ToolbarToggle
@@ -168,11 +166,11 @@ export default function WorkspacePage() {
               onClick={() => setOverlay(overlay === "side" ? null : "side")}
               label="Preview"
             >
-              <PanelRight size={13} />
+              <PanelRight size={16} strokeWidth={1.5} />
             </ToolbarToggle>
           ) : (
             <ToolbarToggle active={previewVisible} onClick={togglePreview} label="Side panel">
-              <PanelRight size={13} />
+              <PanelRight size={16} strokeWidth={1.5} />
             </ToolbarToggle>
           )}
         </div>
@@ -186,7 +184,7 @@ export default function WorkspacePage() {
             </div>
             <div
               onMouseDown={explorerDrag.onMouseDown}
-              className={cn("w-1 shrink-0 cursor-col-resize bg-line/60 hover:bg-accent/60", explorerDrag.dragging && "bg-accent")}
+              className={cn("w-1 shrink-0 cursor-col-resize bg-line hover:bg-accent/60", explorerDrag.dragging && "bg-accent")}
               role="separator"
               aria-orientation="vertical"
             />
@@ -210,7 +208,7 @@ export default function WorkspacePage() {
               {!termFullscreen && (
                 <div
                   onMouseDown={termDrag.onMouseDown}
-                  className={cn("h-1 shrink-0 cursor-row-resize bg-line/60 hover:bg-accent/60", termDrag.dragging && "bg-accent")}
+                  className={cn("h-1 shrink-0 cursor-row-resize bg-line hover:bg-accent/60", termDrag.dragging && "bg-accent")}
                   role="separator"
                   aria-orientation="horizontal"
                 />
@@ -236,7 +234,7 @@ export default function WorkspacePage() {
           >
             <div
               onMouseDown={previewDrag.onMouseDown}
-              className={cn("w-1 shrink-0 cursor-col-resize bg-line/60 hover:bg-accent/60", previewDrag.dragging && "bg-accent")}
+              className={cn("w-1 shrink-0 cursor-col-resize bg-line hover:bg-accent/60", previewDrag.dragging && "bg-accent")}
               role="separator"
               aria-orientation="vertical"
             />
@@ -250,22 +248,22 @@ export default function WorkspacePage() {
       {/* Phone: file explorer as a left drawer */}
       {isNarrowExplorer && overlay === "files" && (
         <div className="fixed inset-0 z-40 flex">
-          <div className="flex w-[78vw] max-w-[300px] flex-col bg-bg shadow-2xl">
-            <div className="flex h-9 shrink-0 items-center justify-between border-b border-line bg-white/80 px-3">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-2">Files</span>
+          <div className="flex w-[78vw] max-w-[300px] flex-col border-r border-line bg-bg">
+            <div className="flex h-10 shrink-0 items-center justify-between border-b border-line bg-night-deep px-3">
+              <span className="text-[13px] font-medium text-ink">Files</span>
               <button
                 onClick={() => setOverlay(null)}
-                className="rounded-full p-1.5 text-ink-2 hover:bg-bg-2 hover:text-ink"
+                className="rounded-md p-1.5 text-ink-2 transition-colors hover:bg-night-raised hover:text-ink"
                 aria-label="Close files"
               >
-                <X size={14} />
+                <X size={16} strokeWidth={1.5} />
               </button>
             </div>
             <div className="min-h-0 flex-1">
               <FileExplorer projectId={projectId} />
             </div>
           </div>
-          <button className="flex-1 bg-[#0b1526]/30 backdrop-blur-[2px]" aria-label="Close files" onClick={() => setOverlay(null)} />
+          <button className="flex-1 bg-[#07080d]/55" aria-label="Close files" onClick={() => setOverlay(null)} />
         </div>
       )}
 
@@ -274,11 +272,11 @@ export default function WorkspacePage() {
         <div className="fixed inset-0 z-40 flex flex-col bg-bg">{sidePanel}</div>
       )}
 
-      <footer className="flex h-6 shrink-0 items-center gap-3 border-t border-night-line bg-night px-3 font-mono text-[10.5px] text-night-ink-2">
-        <span className="flex items-center gap-1">
-          <FolderTree size={10} /> {projectId.slice(0, 12)}
+      <footer className="flex h-7 shrink-0 items-center gap-3 border-t border-line bg-night-deep px-3 font-mono text-[11px] text-ink-3">
+        <span className="flex items-center gap-1.5">
+          <FolderTree size={16} strokeWidth={1.5} /> {projectId.slice(0, 12)}
         </span>
-        <span className="ml-auto">CodeMind workspace</span>
+        <span className="ml-auto">CodeMind</span>
       </footer>
     </div>
   );
@@ -300,8 +298,8 @@ function SideTabButton({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] transition",
-        active ? "bg-accent/10 text-accent-2" : "text-ink-2 hover:bg-bg-2 hover:text-ink",
+        "flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 text-[13px] transition-colors",
+        active ? "bg-night-raised text-ink" : "text-ink-2 hover:bg-night-raised hover:text-ink",
       )}
     >
       {icon}
@@ -328,8 +326,8 @@ function ToolbarToggle({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11.5px] transition",
-        active ? "bg-accent/25 text-[#a9c8ff]" : "text-night-ink-2 hover:bg-white/5 hover:text-white",
+        "flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 text-[13px] transition-colors",
+        active ? "bg-night-raised text-ink" : "text-ink-2 hover:bg-night-raised hover:text-ink",
         mobileOnly && "md:hidden",
       )}
     >

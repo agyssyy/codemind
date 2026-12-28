@@ -49,31 +49,32 @@ export function NewProjectDialog({ open, onClose }: { open: boolean; onClose: ()
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 grid place-items-center bg-[#0b1526]/25 p-4 backdrop-blur-[6px]"
+          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-50 grid place-items-center bg-[#0b0d14]/40 p-4"
           onMouseDown={(e) => e.target === e.currentTarget && onClose()}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.98, y: 4 }}
-            transition={{ type: "spring", stiffness: 380, damping: 32 }}
-            className="w-full max-w-md rounded-2xl border border-white/80 bg-white/90 p-6 shadow-[0_30px_80px_-20px_rgba(30,80,160,0.35)] backdrop-blur-xl"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 4 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-[420px] rounded-[14px] border border-line bg-panel p-6 shadow-[0_24px_60px_-24px_rgba(7,8,13,0.45)]"
             role="dialog"
             aria-modal="true"
             aria-label="New project"
           >
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-5 flex items-start justify-between gap-4">
               <div>
-                <p className="mono-label mb-1.5 text-accent-2">Workspace</p>
-                <h2 className="text-[20px] font-semibold tracking-tight">New <span className="serif text-accent">project.</span></h2>
+                <h2 className="text-[20px] font-medium tracking-[-0.01em] text-ink">New project</h2>
+                <p className="mt-1 text-[13px] leading-[1.5] text-ink-3">Starts as an empty folder with its own shell and preview.</p>
               </div>
-              <button onClick={onClose} className="rounded-md p-1 text-ink-2 hover:bg-panel hover:text-ink" aria-label="Close">
-                <X size={16} />
+              <button onClick={onClose} className="btn btn-quiet h-8 w-8 rounded-[8px] px-0" aria-label="Close">
+                <X size={16} strokeWidth={1.5} />
               </button>
             </div>
 
-            <label className="mb-1.5 block text-[12px] font-medium text-ink-2" htmlFor="project-name">
-              Project name
+            <label className="mb-1.5 block text-[13px] text-ink-2" htmlFor="project-name">
+              Name
             </label>
             <input
               id="project-name"
@@ -81,21 +82,17 @@ export function NewProjectDialog({ open, onClose }: { open: boolean; onClose: ()
               value={name}
               onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && create()}
-              placeholder="my-awesome-app"
-              className="mb-4 w-full rounded-xl border border-line bg-white px-3 py-2.5 text-[13px] placeholder:text-ink-2/40 transition focus:border-accent focus:ring-4 focus:ring-accent/10"
+              placeholder="portfolio-site"
+              className="field mb-4"
             />
 
-            {error && <p className="mb-3 text-[12px] text-red-400">{error}</p>}
+            {error && <p className="mb-3 text-[13px] text-bad">{error}</p>}
 
             <div className="flex justify-end gap-2">
-              <button onClick={onClose} className="rounded-xl px-3.5 py-2 text-[13px] text-ink-2 hover:bg-bg-2 hover:text-ink">
+              <button onClick={onClose} className="btn btn-quiet">
                 Cancel
               </button>
-              <button
-                onClick={create}
-                disabled={!name.trim() || busy}
-                className="ink-button px-4 py-2 text-[13px] font-semibold"
-              >
+              <button onClick={create} disabled={!name.trim() || busy} className="btn btn-primary">
                 {busy ? "Creating…" : "Create project"}
               </button>
             </div>

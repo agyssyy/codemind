@@ -123,17 +123,16 @@ export function AiPanel() {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-bg">
-      <div className="flex h-9 shrink-0 items-center gap-2 border-b border-line bg-white/70 px-2 backdrop-blur-xl">
-        <Bot size={13} className="text-accent" />
-        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-2">AI assistant</span>
+    <div className="flex h-full min-h-0 flex-col bg-night-deep">
+      <div className="flex h-10 shrink-0 items-center gap-2 border-b border-line bg-night-deep px-3">
+        <span className="text-[13px] font-medium text-ink">Assistant</span>
         {providers.length > 0 && (
-          <div className="ml-auto flex min-w-0 items-center gap-1">
+          <div className="ml-auto flex min-w-0 items-center gap-1.5">
             <select
               value={providerId}
               onChange={(e) => setProviderId(e.target.value)}
               aria-label="Provider"
-              className="max-w-[110px] truncate rounded-md border border-line bg-white px-1.5 py-0.5 text-[11px]"
+              className="field h-7 w-auto max-w-[110px] truncate px-2 text-[12px]"
             >
               {providers.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -145,7 +144,7 @@ export function AiPanel() {
               value={model}
               onChange={(e) => setModel(e.target.value)}
               aria-label="Model"
-              className="max-w-[130px] truncate rounded-md border border-line bg-white px-1.5 py-0.5 font-mono text-[10.5px]"
+              className="field h-7 w-auto max-w-[150px] truncate px-2 font-mono text-[12px]"
             >
               {models.map((m) => (
                 <option key={m} value={m}>
@@ -159,11 +158,11 @@ export function AiPanel() {
 
       <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-auto p-3">
         {providers.length === 0 && (
-          <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
-            <Bot size={22} className="text-ink-2" />
-            <p className="text-[13px] font-medium">No AI provider configured</p>
-            <p className="max-w-[240px] text-[11.5px] leading-relaxed text-ink-2">
-              Add an API key in Settings to chat with HAROUTER or another model here.
+          <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center">
+            <Bot size={20} strokeWidth={1.5} className="text-ink-3" />
+            <p className="text-[14px] font-medium text-ink">No AI provider yet</p>
+            <p className="max-w-[260px] text-[13px] leading-[1.6] text-ink-2">
+              Add a key in Settings to chat with HAROUTER or another provider. Your open file is sent as context.
             </p>
           </div>
         )}
@@ -171,30 +170,28 @@ export function AiPanel() {
           <div
             key={i}
             className={cn(
-              "max-w-[95%] whitespace-pre-wrap rounded-xl px-3 py-2 text-[12.5px] leading-relaxed",
-              m.role === "user"
-                ? "ml-auto border border-accent/20 bg-accent/[0.07] text-ink"
-                : "border border-line bg-white text-ink",
+              "max-w-[92%] whitespace-pre-wrap rounded-[10px] px-3 py-2 text-[13px] leading-[1.6]",
+              m.role === "user" ? "ml-auto bg-night-raised text-ink" : "border border-line bg-night text-ink",
             )}
           >
             {m.content || (streaming && i === messages.length - 1 ? "…" : "")}
           </div>
         ))}
         {streaming && messages[messages.length - 1]?.role !== "assistant" && (
-          <div className="flex items-center gap-1.5 text-[11.5px] text-ink-2">
-            <Loader2 size={11} className="animate-spin" /> thinking…
+          <div className="flex items-center gap-2 text-[13px] text-ink-3">
+            <Loader2 size={16} strokeWidth={1.5} className="animate-spin" /> Thinking…
           </div>
         )}
-        {error && <p className="text-[11.5px] text-red-500">{error}</p>}
+        {error && <p className="text-[13px] text-[#ff9c9c]">{error}</p>}
       </div>
 
       <div className="shrink-0 border-t border-line p-2">
         {active && (
-          <p className="mb-1.5 flex items-center gap-1 truncate px-1 font-mono text-[10px] text-ink-2">
-            <FileCode2 size={10} /> context: {active.path}
+          <p className="mb-2 flex items-center gap-1.5 truncate px-1 font-mono text-[12px] text-ink-3">
+            <FileCode2 size={16} strokeWidth={1.5} /> context: {active.path}
           </p>
         )}
-        <div className="flex items-end gap-1.5 rounded-xl border border-line bg-white p-1.5 transition focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/10">
+        <div className="flex items-end gap-2 rounded-[10px] border border-line-2 bg-night p-1.5 transition-colors focus-within:border-accent">
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -207,24 +204,24 @@ export function AiPanel() {
             rows={2}
             placeholder={providers.length ? "Ask about your code…" : "Configure a provider in Settings first"}
             disabled={providers.length === 0}
-            className="min-h-9 flex-1 resize-none bg-transparent px-1.5 py-1 text-[12.5px] placeholder:text-ink-2/50 disabled:opacity-50"
+            className="min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-[14px] leading-[1.5] text-ink placeholder:text-ink-3 disabled:opacity-50"
           />
           {streaming ? (
             <button
               onClick={() => abortRef.current?.abort()}
-              className="grid size-7 shrink-0 place-items-center rounded-lg bg-ink text-white"
+              className="btn btn-primary h-8 w-8 shrink-0 px-0"
               aria-label="Stop"
             >
-              <Square size={11} />
+              <Square size={16} strokeWidth={1.5} />
             </button>
           ) : (
             <button
               onClick={send}
               disabled={!input.trim() || providers.length === 0}
-              className="grid size-7 shrink-0 place-items-center rounded-lg bg-accent text-white transition enabled:hover:brightness-110 disabled:opacity-40"
+              className="btn btn-primary h-8 w-8 shrink-0 px-0"
               aria-label="Send"
             >
-              <ArrowUp size={13} />
+              <ArrowUp size={16} strokeWidth={1.5} />
             </button>
           )}
         </div>

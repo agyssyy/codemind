@@ -132,9 +132,9 @@ export function FileExplorer({ projectId }: { projectId: string }) {
               setMenu({ x: e.clientX, y: e.clientY, entry: node });
             }}
             className={cn(
-              "group flex h-[26px] cursor-pointer select-none items-center gap-1.5 rounded px-1.5 text-[12.5px] text-ink-2 hover:bg-panel hover:text-ink",
-              isActive && "bg-accent/10 text-ink",
-              dragOver === node.path && "ring-1 ring-accent/60",
+              "group flex h-7 cursor-pointer select-none items-center gap-1.5 rounded-[6px] px-1.5 text-[13px] text-ink-2 transition-colors hover:bg-night-raised hover:text-ink",
+              isActive && "bg-night-raised text-ink",
+              dragOver === node.path && "ring-1 ring-accent",
             )}
             title={node.path}
           >
@@ -158,29 +158,29 @@ export function FileExplorer({ projectId }: { projectId: string }) {
 
   return (
     <aside className="flex h-full min-h-0 w-full flex-col border-r border-line bg-bg-2">
-      <div className="flex h-9 shrink-0 items-center justify-between border-b border-line px-3">
-        <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-2">Explorer</span>
+      <div className="flex h-10 shrink-0 items-center justify-between border-b border-line bg-night-deep px-3">
+        <span className="text-[13px] font-medium text-ink">Files</span>
         <div className="flex items-center gap-0.5">
           <button
             onClick={() => setCreating({ parent: "", kind: "file" })}
-            className="rounded p-1 text-ink-2 hover:bg-panel hover:text-ink"
+            className="rounded-[8px] p-1.5 text-ink-2 transition-colors hover:bg-night-raised hover:text-ink"
             title="New file"
           >
-            <FilePlus2 size={13} />
+            <FilePlus2 size={16} strokeWidth={1.5} />
           </button>
           <button
             onClick={() => setCreating({ parent: "", kind: "directory" })}
-            className="rounded p-1 text-ink-2 hover:bg-panel hover:text-ink"
+            className="rounded-[8px] p-1.5 text-ink-2 transition-colors hover:bg-night-raised hover:text-ink"
             title="New folder"
           >
-            <FolderPlus size={13} />
+            <FolderPlus size={16} strokeWidth={1.5} />
           </button>
           <button
             onClick={refresh}
-            className="rounded p-1 text-ink-2 hover:bg-panel hover:text-ink"
+            className="rounded-[8px] p-1.5 text-ink-2 transition-colors hover:bg-night-raised hover:text-ink"
             title="Refresh"
           >
-            <RefreshCw size={13} className={cn(treeLoading && "animate-spin")} />
+            <RefreshCw size={16} strokeWidth={1.5} className={cn(treeLoading && "animate-spin")} />
           </button>
         </div>
       </div>
@@ -205,20 +205,18 @@ export function FileExplorer({ projectId }: { projectId: string }) {
           />
         )}
         {tree.length === 0 && !treeLoading && !creating && (
-          <p className="px-2 py-6 text-center text-[11.5px] leading-relaxed text-ink-2">
-            Workspace is empty.
-            <br />
-            Create a file to get started.
+          <p className="px-2 py-6 text-center text-[13px] leading-[1.6] text-ink-3">
+            This folder is empty. Create a file to start.
           </p>
         )}
         {renderNodes(tree, 0)}
         {renaming && (
-          <p className="px-2 pt-2 text-[11px] text-ink-2">Renaming {renaming} via context menu…</p>
+          <p className="px-2 pt-2 text-[12px] text-ink-3">Renaming {renaming}…</p>
         )}
       </div>
 
       {error && (
-        <div className="shrink-0 border-t border-line px-3 py-2 text-[11px] text-red-400">
+        <div className="shrink-0 border-t border-line px-3 py-2 text-[13px] text-[#ff9c9c]">
           {error}
           <button onClick={() => setError(null)} className="ml-2 underline">
             dismiss
@@ -234,15 +232,15 @@ export function FileExplorer({ projectId }: { projectId: string }) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.08 }}
             style={{ left: menu.x, top: menu.y }}
-            className="fixed z-50 w-44 overflow-hidden rounded-lg border border-white/80 bg-white/85 py-1 text-[12px] shadow-[0_20px_50px_-15px_rgba(30,80,160,0.35)] backdrop-blur-xl"
+            className="fixed z-50 w-44 overflow-hidden rounded-[10px] border border-line bg-panel py-1 text-[13px] shadow-[0_16px_40px_rgba(0,0,0,0.5)]"
             onClick={(e) => e.stopPropagation()}
           >
             {menu.entry?.type === "directory" && (
               <>
-                <MenuItem icon={<FilePlus2 size={12} />} onClick={() => { setCreating({ parent: menu.entry!.path, kind: "file" }); setExpanded((s) => new Set(s).add(menu.entry!.path)); setMenu(null); }}>
+                <MenuItem icon={<FilePlus2 size={16} strokeWidth={1.5} />} onClick={() => { setCreating({ parent: menu.entry!.path, kind: "file" }); setExpanded((s) => new Set(s).add(menu.entry!.path)); setMenu(null); }}>
                   New file
                 </MenuItem>
-                <MenuItem icon={<FolderPlus size={12} />} onClick={() => { setCreating({ parent: menu.entry!.path, kind: "directory" }); setExpanded((s) => new Set(s).add(menu.entry!.path)); setMenu(null); }}>
+                <MenuItem icon={<FolderPlus size={16} strokeWidth={1.5} />} onClick={() => { setCreating({ parent: menu.entry!.path, kind: "directory" }); setExpanded((s) => new Set(s).add(menu.entry!.path)); setMenu(null); }}>
                   New folder
                 </MenuItem>
               </>
@@ -250,7 +248,7 @@ export function FileExplorer({ projectId }: { projectId: string }) {
             {menu.entry && (
               <>
                 <MenuItem
-                  icon={<PencilLine size={12} />}
+                  icon={<PencilLine size={16} strokeWidth={1.5} />}
                   onClick={async () => {
                     const entry = menu.entry!;
                     const to = window.prompt("Rename to", entry.path);
@@ -261,7 +259,7 @@ export function FileExplorer({ projectId }: { projectId: string }) {
                   Rename
                 </MenuItem>
                 <MenuItem
-                  icon={<Copy size={12} />}
+                  icon={<Copy size={16} strokeWidth={1.5} />}
                   onClick={() => {
                     navigator.clipboard?.writeText(menu.entry!.path);
                     setMenu(null);
@@ -270,7 +268,7 @@ export function FileExplorer({ projectId }: { projectId: string }) {
                   Copy path
                 </MenuItem>
                 <MenuItem
-                  icon={<Trash2 size={12} />}
+                  icon={<Trash2 size={16} strokeWidth={1.5} />}
                   danger
                   onClick={async () => {
                     const entry = menu.entry!;
@@ -304,8 +302,8 @@ function MenuItem({
     <button
       onClick={onClick}
       className={cn(
-        "flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-panel",
-        danger ? "text-red-400" : "text-ink",
+        "flex h-9 w-full items-center gap-2 px-3 text-left transition-colors hover:bg-night-raised",
+        danger ? "text-[#ff8a8a]" : "text-ink",
       )}
     >
       {icon}
@@ -334,7 +332,7 @@ function InlineInput({
       <input
         ref={ref}
         placeholder={placeholder}
-        className="min-w-0 flex-1 rounded border border-accent bg-bg px-1.5 py-0.5 font-mono text-[11.5px] text-ink"
+        className="min-w-0 flex-1 rounded-[6px] border border-accent bg-night-deep px-1.5 py-0.5 font-mono text-[13px] text-ink"
         onKeyDown={(e) => {
           if (e.key === "Enter" && e.currentTarget.value.trim()) onSubmit(e.currentTarget.value.trim());
           if (e.key === "Escape") onCancel();

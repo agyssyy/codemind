@@ -10,9 +10,11 @@ import {
   Component,
 } from "lucide-react";
 
-export function fileIcon(name: string, size = 14) {
+// One icon family, one size, one stroke, one color. The shape says the kind of
+// file; color is left to the active state so the tree stays quiet.
+export function fileIcon(name: string, size = 16) {
   const ext = name.split(".").pop()?.toLowerCase() ?? "";
-  const props = { size, className: "shrink-0" };
+  const props = { size, strokeWidth: 1.5, className: "shrink-0 text-ink-3" };
   switch (ext) {
     case "ts":
     case "tsx":
@@ -20,29 +22,26 @@ export function fileIcon(name: string, size = 14) {
     case "jsx":
     case "mjs":
     case "cjs":
-      return <FileCode2 {...props} className="shrink-0 text-accent" />;
+      return <FileCode2 {...props} />;
     case "json":
-      return <FileJson {...props} className="shrink-0 text-yellow-300" />;
-    case "md":
-    case "txt":
-      return <FileText {...props} className="shrink-0 text-ink-2" />;
+      return <FileJson {...props} />;
     case "css":
     case "scss":
-      return <Hash {...props} className="shrink-0 text-pink-300" />;
+      return <Hash {...props} />;
     case "html":
-      return <FileType {...props} className="shrink-0 text-orange-300" />;
+      return <FileType {...props} />;
     case "vue":
-      return <Component {...props} className="shrink-0 text-emerald-300" />;
+      return <Component {...props} />;
     case "prisma":
-      return <Braces {...props} className="shrink-0 text-indigo-300" />;
+      return <Braces {...props} />;
     default:
-      return <FileText {...props} className="shrink-0 text-ink-2" />;
+      return <FileText {...props} />;
   }
 }
 
-export function folderIcon(open: boolean, size = 14) {
+export function folderIcon(open: boolean, size = 16) {
   const Icon = open ? FolderOpen : Folder;
-  return <Icon size={size} className="shrink-0 text-accent/80" />;
+  return <Icon size={size} strokeWidth={1.5} className="shrink-0 text-ink-3" />;
 }
 
 export function languageOf(path: string): string {

@@ -105,8 +105,8 @@ export function TerminalPanel({
     let entry = terminals.get(id);
     if (!entry) {
       const term = new XTerm({
-        fontSize: window.innerWidth < 640 ? 11 : 12.5,
-        fontFamily: "'JetBrains Mono', ui-monospace, Menlo, monospace",
+        fontSize: window.innerWidth < 640 ? 12 : 13,
+        fontFamily: "'Geist Mono', ui-monospace, Menlo, monospace",
         cursorBlink: true,
         scrollback: 5000,
         convertEol: true,
@@ -115,27 +115,27 @@ export function TerminalPanel({
         scrollOnUserInput: true,
         rightClickSelectsWord: true,
         theme: {
-          background: "#f7fbff",
-          foreground: "#0b1526",
-          cursor: "#3b8ef0",
-          cursorAccent: "#f7fbff",
-          selectionBackground: "#3b8ef033",
-          black: "#0b1526",
-          red: "#dc2626",
-          green: "#15803d",
-          yellow: "#b45309",
-          blue: "#1d4ed8",
-          magenta: "#7e22ce",
-          cyan: "#0e7490",
-          white: "#e2e8f0",
-          brightBlack: "#64748b",
-          brightRed: "#ef4444",
-          brightGreen: "#16a34a",
-          brightYellow: "#d97706",
-          brightBlue: "#3b8ef0",
-          brightMagenta: "#9333ea",
-          brightCyan: "#0891b2",
-          brightWhite: "#0b1526",
+          background: "#07080d",
+          foreground: "#eef0f5",
+          cursor: "#eef0f5",
+          cursorAccent: "#07080d",
+          selectionBackground: "#3d7bff55",
+          black: "#0b0d14",
+          red: "#f07272",
+          green: "#4cc38a",
+          yellow: "#e2b04a",
+          blue: "#6f9bff",
+          magenta: "#c39bf5",
+          cyan: "#5fc7d6",
+          white: "#eef0f5",
+          brightBlack: "#7a8296",
+          brightRed: "#ff8a8a",
+          brightGreen: "#62d49c",
+          brightYellow: "#f0c56a",
+          brightBlue: "#8fb3ff",
+          brightMagenta: "#d4b3ff",
+          brightCyan: "#7fd8e6",
+          brightWhite: "#ffffff",
         },
       });
       const fit = new FitAddon();
@@ -304,17 +304,17 @@ export function TerminalPanel({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-bg">
-      <div className="relative z-20 flex h-9 shrink-0 items-center gap-1 border-b border-line bg-white/70 px-2 backdrop-blur-xl">
-        <span className="mr-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink-2">Terminal</span>
+    <div className="flex h-full min-h-0 flex-col bg-night-deep">
+      <div className="relative z-20 flex h-10 shrink-0 items-center gap-1 border-b border-line bg-night-deep px-2">
+        <span className="mr-1 text-[13px] font-medium text-ink">Terminal</span>
         <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
           {sessions.map((s, i) => (
             <button
               key={s.id}
               onClick={() => setActiveId(s.id)}
               className={cn(
-                "group flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] text-ink-2 hover:text-ink",
-                activeId === s.id && "bg-accent/10 text-accent-2",
+                "group flex h-7 shrink-0 items-center gap-1.5 rounded-[8px] px-2 text-[13px] text-ink-2 transition-colors hover:bg-night-raised hover:text-ink",
+                activeId === s.id && "bg-night-raised text-ink",
               )}
             >
               {s.cli === "bash" ? `bash ${i + 1}` : s.cli}
@@ -325,9 +325,9 @@ export function TerminalPanel({
                   e.stopPropagation();
                   killSession(s.id);
                 }}
-                className="rounded p-0.5 opacity-0 hover:bg-bg-2 group-hover:opacity-100"
+                className="rounded p-0.5 opacity-0 hover:bg-night-line group-hover:opacity-100"
               >
-                <X size={10} />
+                <X size={16} strokeWidth={1.5} />
               </span>
             </button>
           ))}
@@ -337,26 +337,26 @@ export function TerminalPanel({
           <div className="relative">
             <button
               onClick={() => setMenuOpen((v) => !v)}
-              className="flex items-center gap-1 rounded-full px-2 py-1 text-[11.5px] text-ink-2 hover:bg-bg-2 hover:text-ink"
+              className="flex h-7 items-center gap-1 rounded-[8px] px-2 text-[13px] text-ink-2 transition-colors hover:bg-night-raised hover:text-ink"
               aria-haspopup="menu"
               aria-expanded={menuOpen}
             >
-              <Plus size={13} /> New <ChevronDown size={11} />
+              <Plus size={16} strokeWidth={1.5} /> New <ChevronDown size={16} strokeWidth={1.5} />
             </button>
             {menuOpen && (
               <div
                 role="menu"
-                className="absolute right-0 top-7 z-50 w-48 overflow-hidden rounded-xl border border-line bg-white/95 py-1 text-[12px] shadow-[0_20px_50px_-15px_rgba(30,80,160,0.35)] backdrop-blur-xl"
+                className="absolute right-0 top-9 z-50 w-56 overflow-hidden rounded-[10px] border border-line bg-panel py-1 text-[13px] shadow-[0_16px_40px_rgba(0,0,0,0.5)]"
               >
                 {CLI_CHOICES.map((c) => (
                   <button
                     key={c.id}
                     role="menuitem"
                     onClick={() => spawn(c.id)}
-                    className="flex w-full items-center justify-between px-3 py-1.5 text-left hover:bg-bg-2"
+                    className="flex h-9 w-full items-center justify-between px-3 text-left text-ink-2 transition-colors hover:bg-night-raised hover:text-ink"
                   >
                     <span className="font-medium">{c.label}</span>
-                    <span className="text-[10.5px] text-ink-2">{c.hint}</span>
+                    <span className="text-[12px] text-ink-3">{c.hint}</span>
                   </button>
                 ))}
               </div>
@@ -367,47 +367,47 @@ export function TerminalPanel({
         {onToggleFullscreen && (
           <button
             onClick={onToggleFullscreen}
-            className="rounded p-1 text-ink-2 hover:bg-bg-2 hover:text-ink"
+            className="rounded-[8px] p-1.5 text-ink-2 transition-colors hover:bg-night-raised hover:text-ink"
             title={fullscreen ? "Restore layout" : "Maximize terminal"}
             aria-label={fullscreen ? "Restore layout" : "Maximize terminal"}
           >
-            {fullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+            {fullscreen ? <Minimize2 size={16} strokeWidth={1.5} /> : <Maximize2 size={16} strokeWidth={1.5} />}
           </button>
         )}
         <button
           onClick={() => activeId && terminals.get(activeId)?.term.scrollPages(1)}
-          className="rounded p-1 text-ink-2 hover:bg-bg-2 hover:text-ink"
+          className="rounded-[8px] p-1.5 text-ink-2 transition-colors hover:bg-night-raised hover:text-ink"
           title="Scroll up"
           aria-label="Scroll up"
         >
-          <ChevronDown size={13} className="rotate-180" />
+          <ChevronDown size={16} strokeWidth={1.5} className="rotate-180" />
         </button>
         <button
           onClick={() => activeId && terminals.get(activeId)?.term.scrollToBottom()}
-          className="rounded p-1 text-ink-2 hover:bg-bg-2 hover:text-ink"
+          className="rounded-[8px] p-1.5 text-ink-2 transition-colors hover:bg-night-raised hover:text-ink"
           title="Scroll to bottom"
           aria-label="Scroll to bottom"
         >
-          <ChevronDown size={13} />
+          <ChevronDown size={16} strokeWidth={1.5} />
         </button>
         <button
           onClick={() => activeId && terminals.get(activeId)?.term.clear()}
-          className="rounded p-1 text-ink-2 hover:bg-bg-2 hover:text-ink"
+          className="rounded-[8px] p-1.5 text-ink-2 transition-colors hover:bg-night-raised hover:text-ink"
           title="Clear"
           aria-label="Clear terminal"
         >
-          <Trash2 size={13} />
+          <Trash2 size={16} strokeWidth={1.5} />
         </button>
       </div>
 
       <div className="relative min-h-0 flex-1">
         {serverless ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
-            <p className="text-[13px] font-medium">The terminal needs the local CodeMind server</p>
-            <p className="max-w-[340px] text-[12px] leading-relaxed text-ink-2">
-              This hosted copy runs serverless, which cannot keep a shell alive between requests. Run CodeMind on
-              your own machine or phone (<code className="font-mono text-[11px]">node server.mjs</code>) for the
-              full terminal, opencode, Claude Code and Codex.
+            <p className="text-[14px] font-medium text-ink">The terminal needs the local CodeMind server</p>
+            <p className="max-w-[360px] text-[13px] leading-[1.6] text-ink-2">
+              This hosted copy runs serverless, so a shell cannot stay alive between requests. Run CodeMind on your
+              own machine (<code className="font-mono text-[12px]">node server.mjs</code>) for the terminal,
+              opencode, Claude Code and Codex.
             </p>
           </div>
         ) : (
@@ -418,10 +418,10 @@ export function TerminalPanel({
           />
         )}
         {error && (
-          <div className="absolute inset-x-3 bottom-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-[11.5px] text-red-600">
+          <div className="absolute inset-x-3 bottom-3 rounded-[10px] border border-bad/30 bg-night-raised px-3 py-2 text-[13px] text-[#ff9c9c]">
             {error}
             <button onClick={() => setError(null)} className="ml-2 underline">
-              dismiss
+              Dismiss
             </button>
           </div>
         )}
@@ -433,7 +433,7 @@ export function TerminalPanel({
             e.preventDefault();
             sendDraft();
           }}
-          className="flex shrink-0 items-center gap-1.5 border-t border-line bg-white/80 p-1.5 backdrop-blur-xl"
+          className="flex shrink-0 items-center gap-1.5 border-t border-line bg-night-deep p-2"
         >
           <input
             value={draft}
@@ -443,15 +443,15 @@ export function TerminalPanel({
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
-            className="min-w-0 flex-1 rounded-lg border border-line bg-white px-2.5 py-1.5 text-[13px] placeholder:text-ink-2/40 focus:border-accent"
+            className="field h-9 min-w-0 flex-1 text-[14px]"
           />
           <button
             type="submit"
             disabled={!draft}
-            className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent text-white disabled:opacity-40"
+            className="btn btn-primary h-9 w-9 shrink-0 px-0"
             aria-label="Send"
           >
-            <SendHorizonal size={14} />
+            <SendHorizonal size={16} strokeWidth={1.5} />
           </button>
         </form>
       )}
